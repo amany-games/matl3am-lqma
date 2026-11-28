@@ -679,7 +679,7 @@ function drawDishArt(ctx, art, x, y, s) {
 const W = 640, H = 1248;
 const HALL = { x: 12, y: 66, w: 616, h: 634 };
 const KITCHEN = { x: 12, y: 120, w: 616, h: 430 };
-const SIDE = { x: 12, y: 620, w: 616, h: 300 };
+const SIDE = { x: 12, y: 620, w: 616, h: 340 };
 const WASH = { x: 12, y: 1000, w: 616, h: 164 };
 const KF = 6; // دور المطبخ
 const ELEV = { x: 544, y: 246, w: 80, h: 128 };
@@ -926,28 +926,28 @@ function drawOrderTickets(ctx, st, rt, t) {
 function drawSideboard(ctx, st, t) {
   // ترابيزة بوفيه كبيرة بعمق واضح: قوايم + سطح مائل + حرف أمامي
   const tbx = SIDE.x + 10, tbw = SIDE.w - 20;
-  ctx.fillStyle = 'rgba(0,0,0,.18)'; ellipse(ctx, tbx + tbw / 2, SIDE.y + 232, tbw / 2 + 4, 15); ctx.fill();
+  ctx.fillStyle = 'rgba(0,0,0,.18)'; ellipse(ctx, tbx + tbw / 2, SIDE.y + 296, tbw / 2 + 4, 16); ctx.fill();
   ctx.fillStyle = '#5e3c22';
-  [tbx + 30, tbx + tbw - 44, tbx + tbw / 2 - 34, tbx + tbw / 2 + 20].forEach(lx => { rr(ctx, lx, SIDE.y + 161, 15, 64, 3); ctx.fill(); rr(ctx, lx - 3, SIDE.y + 219, 21, 8, 3); ctx.fill(); });
+  [tbx + 30, tbx + tbw - 44, tbx + tbw / 2 - 34, tbx + tbw / 2 + 20].forEach(lx => { rr(ctx, lx, SIDE.y + 225, 15, 64, 3); ctx.fill(); rr(ctx, lx - 3, SIDE.y + 283, 21, 8, 3); ctx.fill(); });
   // سطح الترابيزة (منظور: ضيق ورا، واسع قدام)
   ctx.fillStyle = '#8a5a34';
-  ctx.beginPath(); ctx.moveTo(tbx, SIDE.y + 154); ctx.lineTo(tbx + 34, SIDE.y + 84); ctx.lineTo(tbx + tbw - 34, SIDE.y + 84); ctx.lineTo(tbx + tbw, SIDE.y + 154); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(tbx, SIDE.y + 218); ctx.lineTo(tbx + 34, SIDE.y + 84); ctx.lineTo(tbx + tbw - 34, SIDE.y + 84); ctx.lineTo(tbx + tbw, SIDE.y + 218); ctx.closePath(); ctx.fill();
   ctx.fillStyle = '#efe0c0';
-  ctx.beginPath(); ctx.moveTo(tbx + 8, SIDE.y + 146); ctx.lineTo(tbx + 38, SIDE.y + 91); ctx.lineTo(tbx + tbw - 38, SIDE.y + 91); ctx.lineTo(tbx + tbw - 8, SIDE.y + 146); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(tbx + 8, SIDE.y + 210); ctx.lineTo(tbx + 38, SIDE.y + 91); ctx.lineTo(tbx + tbw - 38, SIDE.y + 91); ctx.lineTo(tbx + tbw - 8, SIDE.y + 210); ctx.closePath(); ctx.fill();
   ctx.fillStyle = 'rgba(255,255,255,.28)';
-  ctx.beginPath(); ctx.moveTo(tbx + 38, SIDE.y + 91); ctx.lineTo(tbx + tbw / 2, SIDE.y + 91); ctx.lineTo(tbx + tbw / 2 - 24, SIDE.y + 146); ctx.lineTo(tbx + 8, SIDE.y + 146); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(tbx + 38, SIDE.y + 91); ctx.lineTo(tbx + tbw / 2, SIDE.y + 91); ctx.lineTo(tbx + tbw / 2 - 24, SIDE.y + 210); ctx.lineTo(tbx + 8, SIDE.y + 210); ctx.closePath(); ctx.fill();
   ctx.strokeStyle = 'rgba(90,58,30,.35)'; ctx.lineWidth = 1.5;
   ctx.beginPath(); ctx.moveTo(tbx + 38, SIDE.y + 91); ctx.lineTo(tbx + tbw - 38, SIDE.y + 91); ctx.stroke();
   // الحرف الأمامي السميك + أهداب المفرش
-  ctx.fillStyle = '#6e4426'; rr(ctx, tbx - 4, SIDE.y + 152, tbw + 8, 17, 4); ctx.fill();
-  ctx.fillStyle = '#8a5a34'; rr(ctx, tbx - 4, SIDE.y + 152, tbw + 8, 7, 3); ctx.fill();
+  ctx.fillStyle = '#6e4426'; rr(ctx, tbx - 4, SIDE.y + 216, tbw + 8, 17, 4); ctx.fill();
+  ctx.fillStyle = '#8a5a34'; rr(ctx, tbx - 4, SIDE.y + 216, tbw + 8, 7, 3); ctx.fill();
   ctx.fillStyle = '#e2cfa6';
-  for (let fi = 0; fi < 14; fi++) { const fw = (tbw + 8) / 14; rr(ctx, tbx - 4 + fi * fw + 1, SIDE.y + 156, fw - 2, 13 + (fi % 2) * 3, 2); ctx.fill(); }
+  for (let fi = 0; fi < 14; fi++) { const fw = (tbw + 8) / 14; rr(ctx, tbx - 4 + fi * fw + 1, SIDE.y + 220, fw - 2, 13 + (fi % 2) * 3, 2); ctx.fill(); }
   txt(ctx, 'البوفيه — دوسي على طبق عشان تطبخيه تاني 🍳', SIDE.x + SIDE.w / 2, SIDE.y + 12, 14, '#4a3a28');
   const entries = Object.keys(st.stock).filter(id => st.stock[id] > 0);
-  entries.slice(0, st.sideSlots).forEach((id, i) => {
+  entries.slice(0, 24).forEach((id, i) => {
     const d = dishById(id);
-    const px = SIDE.x + 66 + (i % 4) * 140, py = SIDE.y + 72 + Math.floor(i / 4) * 64;
+    const px = SIDE.x + 56 + (i % 6) * 96, py = SIDE.y + 72 + Math.floor(i / 6) * 44;
     ctx.fillStyle = '#e8dcc0'; rr(ctx, px - 38, py - 18, 76, 40, 8); ctx.fill();
     drawDishArt(ctx, d.art, px, py + 2, 26);
     // عداد المخزون
@@ -1225,7 +1225,7 @@ function drawNav(ctx, st, rt) {
     if (active) { ctx.strokeStyle = '#f0c060'; ctx.lineWidth = 2; rr(ctx, bx - nw / 2 + 3, NAVY + 8, nw - 6, 68, 12); ctx.stroke(); }
     txt(ctx, n.icon, bx, NAVY + 28, 22, '#fff');
     txt(ctx, n.name, bx, NAVY + 56, 14, active ? '#ffe898' : '#e2cfa8');
-    if ((n.id === 'garden' && st.garden && (st.garden.plots.some(pl => pl.done) || (st.farm && st.farm.pens.some(pn => pn.ready)))) || (n.id === 'quests' && qClaimable(st)) || (n.id === 'store' && st.wh && ['veg', 'fish', 'farm'].some(g => whHave(st, g) < 3))) {
+    if ((n.id === 'garden' && st.garden && (st.garden.plots.some(pl => pl.done) || (st.farm && st.farm.pens.some(pn => pn.ready)))) || (n.id === 'quests' && qClaimable(st)) || (n.id === 'store' && st.wh && ['veg', 'fish', 'farm'].some(g => whHave(st, g) < 6))) {
       ctx.fillStyle = '#7ab648'; ctx.beginPath(); ctx.arc(bx + 26, NAVY + 14, 8, 0, TAU); ctx.fill();
       ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
     }
@@ -1236,10 +1236,10 @@ function drawStaff(ctx, st, rt, t) {
   rt.waiters.forEach((w, i) => {
     if ((w.kfloor || 0) !== rt.floor) return;
     if (!w.hidden) drawChibi(ctx, w.x, w.y + Math.sin(t * 8 + i) * (w.moving ? 2 : 0.5), 74, { ...(w.look || WAITER_LOOKS[i % WAITER_LOOKS.length]), blink: (t + i) % 4.4 < 0.12 });
-    if (w.carry) drawDishArt(ctx, w.carry.art, w.x + 20, w.y - 56, 14);
+    if (w.carry) drawDishArt(ctx, w.carry.art, w.x + 15, w.y - 30, 16);
     if (w.carryPlates) for (let pi = 0; pi < Math.min(w.carryPlates, 3); pi++) {
-      ctx.fillStyle = '#e6dfd0'; ellipse(ctx, w.x + 20, w.y - 50 - pi * 4, 12, 5); ctx.fill();
-      ctx.strokeStyle = '#b0a48c'; ctx.lineWidth = 1; ellipse(ctx, w.x + 20, w.y - 50 - pi * 4, 12, 5); ctx.stroke();
+      ctx.fillStyle = '#e6dfd0'; ellipse(ctx, w.x + 15, w.y - 27 - pi * 4, 12, 5); ctx.fill();
+      ctx.strokeStyle = '#b0a48c'; ctx.lineWidth = 1; ellipse(ctx, w.x + 15, w.y - 27 - pi * 4, 12, 5); ctx.stroke();
     }
   });
 }
@@ -1764,6 +1764,17 @@ function updateGame(st, rt, dt) {
   } else if (lk && lk.s !== 'idle' && lk.s !== 'result') { lk.s = 'idle'; }
   // الجنينة: الزرع بيكبر مع الوقت
   if (st.started && st.garden) for (const pl of st.garden.plots) { if (pl.crop && !pl.done) { const c = cropById(pl.crop); if (c) { pl.t += dt; if (pl.t >= c.grow) pl.done = true; } } }
+  // تحذير نقص المكونات قبل ما تخلص خالص
+  rt._lowT = (rt._lowT || 0) - dt;
+  if (rt._lowT <= 0) {
+    rt._lowT = 1.2; rt._lowWarn = rt._lowWarn || {};
+    Object.keys(WH_GROUPS).forEach(g => {
+      const hv = whHave(st, g), G = WH_GROUPS[g], fl = rt._lowWarn[g] || 0;
+      if (hv === 0) { if (fl < 2) { rt._lowWarn[g] = 2; pushMsg(rt, '⛔ ' + G.icon + ' ' + G.name + ' خلص خالص — الطبخ اللي محتاجه واقف لحد ما تملي المخزن', W / 2, 250, '#e06060'); } }
+      else if (hv <= 5) { if (fl < 1) { rt._lowWarn[g] = 1; pushMsg(rt, '⚠ ' + G.icon + ' ' + G.name + ' قرب يخلص (فاضل ' + an(hv) + ') — زرعي أو اشتري من المخزن', W / 2, 230, '#e8a040'); } }
+      else if (hv >= 10 && fl) rt._lowWarn[g] = 0;
+    });
+  }
   for (let i = rt.msgs.length - 1; i >= 0; i--) { rt.msgs[i].t += dt; rt.msgs[i].y -= dt * 22; if (rt.msgs[i].t > 2.2) rt.msgs.splice(i, 1); }
 }
 
@@ -1859,7 +1870,6 @@ const SHOP = [
   { tab: 'kitchen', id: 'sink', name: 'حوض غسيل تاني', desc: 'يغسل أطباق أكتر مع كل دوسة', max: 2, base: 150, mul: 1.8 },
   { tab: 'kitchen', id: 'stoveTier', name: 'بوتاجاز أحسن', desc: 'يطبخ أسرع ٢٥٪', max: 2, base: 160, mul: 2.2 },
   { tab: 'kitchen', id: 'oven', name: 'فرن', desc: 'يزود إنتاج كل دفعة +١', max: 1, base: 280, mul: 1 },
-  { tab: 'kitchen', id: 'sideSlots', name: 'بوفيه أوسع', desc: 'يعرض أصناف أكتر', max: 2, base: 100, mul: 1.8 },
   { tab: 'kitchen', id: 'plates', name: 'أطباق زيادة', desc: '+٥ أطباق نضيفة (لحد ٢٠٠ طبق)', max: 37, base: 80, mul: 1.6 },
   { tab: 'hall', id: 'silver', name: 'أطباق وأدوات فضة ✨', desc: 'شكل فخم: البقشيش +٥٠٪ والحساب +١٠٪', max: 1, base: 3000, mul: 1 },
   { tab: 'hall', id: 'table', name: 'ترابيزة جديدة', desc: 'مربعة أو مستطيلة بـ ٣ كراسي — تحطّيها بنفسك', max: 7, base: 110, mul: 1.9 },
@@ -1876,7 +1886,7 @@ const SHOP = [
   { tab: 'hall', id: 'sweets', name: 'حلويات', desc: '+٦ قطع — اهديها لزبون مستني يستحمل', max: 10, base: 40, mul: 1.2 },
   { tab: 'staff', id: 'cook', name: 'شيف جديد', desc: 'يطبخ دفعة لوحده', max: 4, base: 220, mul: 2.1 },
   { tab: 'staff', id: 'chefLv', name: 'تدريب الشيفات', desc: 'طبخ أسرع', max: 4, base: 120, mul: 1.8 },
-  { tab: 'staff', id: 'waiter', name: 'جرسون', desc: 'يقدّم الأكل للترابيزات ويلمّ الأطباق الوسخة ويودّيها الحوض — لوحده', max: 5, base: 60, mul: 1.7 },
+  { tab: 'staff', id: 'waiter', name: 'جرسون', desc: 'يقدّم الأكل للترابيزات ويلمّ الأطباق الوسخة ويودّيها الحوض — لوحده', max: 8, base: 60, mul: 1.7 },
   { tab: 'staff', id: 'waiterLv', name: 'تدريب الجرسونات', desc: 'يمشي أسرع', max: 4, base: 100, mul: 1.7 },
   { tab: 'staff', id: 'dishwasher', name: 'غسّال أطباق', desc: 'واحد أو اتنين يقفوا على الحوض ويغسلوا الأطباق الوسخة قدامك', max: 2, base: 260, mul: 2.2 },
   { tab: 'staff', id: 'dishLv2', name: 'غسيل أسرع', desc: 'الغسّال يخلص بسرعة', max: 3, base: 110, mul: 1.7 },
@@ -2238,15 +2248,15 @@ function drawGardenPanel(ctx, st, rt, t) {
   pagerDraw(ctx, rt, 'seed', pages, p.x + 16, p.y + 112 + 2 * 84, p.w - 32);
   const plots = st.garden.plots, py0 = p.y + 112 + 2 * 84 + 44;
   plots.forEach((pl, gi) => {
-    const col = gi % 3, row = Math.floor(gi / 3);
-    const bx = p.x + 16 + col * 192, by = py0 + row * 126, bw = 180, bh = 114;
+    const col = gi % 4, row = Math.floor(gi / 4);
+    const bx = p.x + 16 + col * 148, by = py0 + row * 110, bw = 140, bh = 100;
     ctx.fillStyle = '#6a4a2e'; rr(ctx, bx, by, bw, bh, 10); ctx.fill();
     ctx.fillStyle = '#8a6a45'; rr(ctx, bx + 5, by + 5, bw - 10, bh - 10, 8); ctx.fill();
     ctx.strokeStyle = 'rgba(60,40,20,.4)'; ctx.lineWidth = 2;
     for (let li = 1; li <= 2; li++) { ctx.beginPath(); ctx.moveTo(bx + 12, by + 12 + li * 28); ctx.lineTo(bx + bw - 12, by + 12 + li * 28); ctx.stroke(); }
     const cx = bx + bw / 2, gy = by + bh - 32;
     if (!pl.crop) {
-      txt(ctx, rt.gardenSel ? '+ ازرعي ' + cropById(rt.gardenSel).name : 'أرض فاضية', cx, by + 52, 14, rt.gardenSel ? '#ffe898' : '#c9b49a');
+      txt(ctx, rt.gardenSel ? '+ ازرعي ' + cropById(rt.gardenSel).name : 'أرض فاضية', cx, by + 48, 12, rt.gardenSel ? '#ffe898' : '#c9b49a');
     } else {
       const c = cropById(pl.crop), prog = clamp(pl.t / c.grow, 0, 1);
       drawPlant(ctx, cx, gy, prog, c, pl.done, t);
@@ -2259,9 +2269,9 @@ function drawGardenPanel(ctx, st, rt, t) {
     }
     rt._gardenPlots.push({ i: gi, x: bx, y: by, w: bw, h: bh });
   });
-  if (plots.length < 9) {
-    const rows = Math.ceil(plots.length / 3), price = 300 * (plots.length - 3);
-    const bx = p.x + 16, by = py0 + rows * 126 + 4;
+  if (plots.length < 24) {
+    const rows = Math.ceil(plots.length / 4), price = 300 * (plots.length - 3);
+    const bx = p.x + 16, by = py0 + rows * 110 + 4;
     ctx.fillStyle = '#7ab648'; rr(ctx, bx, by, 276, 34, 9); ctx.fill();
     txt(ctx, '+ أرض جديدة (' + money(price) + ')', bx + 138, by + 18, 15, '#fff');
     rt._gardenBuy = { x: bx, y: by, w: 276, h: 34, price };
@@ -2420,12 +2430,14 @@ function drawDelivPrep(ctx, st, rt, t) {
     txt(ctx, '⇕', x + w - 30, gvy + gvh - 8, 14, 'rgba(90,58,30,.6)');
   }
   const full = dp.bag.length === n;
-  const send = { x: x + 30, y: y + h - 60, w: w - 200, h: 44 }, close = { x: x + w - 140, y: y + h - 60, w: 110, h: 44 };
+  const send = { x: x + 24, y: y + h - 60, w: 270, h: 44 }, reject = { x: x + 306, y: y + h - 60, w: 110, h: 44 }, close = { x: x + 428, y: y + h - 60, w: 108, h: 44 };
   ctx.fillStyle = full ? '#5f8f3e' : '#a8a094'; rr(ctx, send.x, send.y, send.w, send.h, 12); ctx.fill();
   txt(ctx, 'ابعتي الأوردر 🛵', send.x + send.w / 2, send.y + 24, 17, '#fff');
+  ctx.fillStyle = '#c94f4f'; rr(ctx, reject.x, reject.y, reject.w, reject.h, 12); ctx.fill();
+  txt(ctx, 'رفض ✖', reject.x + reject.w / 2, reject.y + 24, 16, '#fff');
   ctx.fillStyle = '#b8483a'; rr(ctx, close.x, close.y, close.w, close.h, 12); ctx.fill();
   txt(ctx, 'قفل', close.x + close.w / 2, close.y + 24, 16, '#fff');
-  rt._prepRects = { send, close, menu, bag, gridView: { x: gvx, y: gvy, w: gvw, h: gvh } };
+  rt._prepRects = { send, reject, close, menu, bag, gridView: { x: gvx, y: gvy, w: gvw, h: gvh } };
 }
 function drawBanner(ctx, st, rt) {
   const b = rt.banner; if (!b) return;
@@ -2521,6 +2533,13 @@ function onTap(st, rt, x, y) {
   if (rt.delivPrep) {
     const pv = rt._prepRects || {};
     if (pv.close && hit(x, y, pv.close)) { rt.delivPrep = null; return; }
+    if (pv.reject && hit(x, y, pv.reject)) {
+      const dq = rt.delivPrep.order;
+      rt.delivs = (rt.delivs || []).filter(d2 => d2 !== dq);
+      rt.delivPrep = null;
+      pushMsg(rt, 'رفضتي الأوردر ✖', PHONE.x + 40, PHONE.y - 60, '#e8d8b8');
+      return;
+    }
     if (pv.send && hit(x, y, pv.send)) {
       const dp = rt.delivPrep, d = dp.order;
       if (dp.bag.length === d.items.length) {
@@ -2791,9 +2810,9 @@ function onTap(st, rt, x, y) {
   }
   // طبق من البوفيه: اطبخيه تاني على طول
   if (rt.floor === KF) {
-    const entries = Object.keys(st.stock).filter(id => st.stock[id] > 0).slice(0, st.sideSlots);
+    const entries = Object.keys(st.stock).filter(id => st.stock[id] > 0).slice(0, 24);
     for (let i = 0; i < entries.length; i++) {
-      const px = SIDE.x + 66 + (i % 4) * 140, py = SIDE.y + 72 + Math.floor(i / 4) * 64;
+      const px = SIDE.x + 56 + (i % 6) * 96, py = SIDE.y + 72 + Math.floor(i / 6) * 44;
       if (x > px - 46 && x < px + 46 && y > py - 24 && y < py + 26) {
         const freeStove = Array.from({ length: st.stoves }, (_, si) => si).find(si => !st.cooking.find(c => c.stove === si));
         if (freeStove === undefined) { pushMsg(rt, 'كل البوتاجازات شغالة!', px, py - 34, '#e8a040'); return; }
