@@ -916,9 +916,9 @@ function drawKitchen(ctx, st, t) {
     if (st.oven) { ctx.fillStyle = '#8a5a3a'; rr(ctx, tx + 12, ty - 32, tw - 24, 50, 6); ctx.fill(); ctx.fillStyle = '#3a2a20'; rr(ctx, tx + 19, ty - 24, tw - 38, 28, 4); ctx.fill(); const og = 0.5 + Math.sin(t * 3) * 0.1; ctx.fillStyle = 'rgba(255,160,60,' + og + ')'; rr(ctx, tx + 23, ty - 20, tw - 46, 20, 3); ctx.fill(); ctx.fillStyle = '#c9a04a'; ellipse(ctx, tx + 24, ty + 10, 3, 3); ctx.fill(); ellipse(ctx, tx + tw - 24, ty + 10, 3, 3); ctx.fill(); }
     else { ctx.fillStyle = 'rgba(255,255,255,.5)'; txt(ctx, 'فرن', tx + tw / 2, ty - 6, 12, 'rgba(255,255,255,.55)'); } }
   // ترابيزة جانبية شمال عليها التلفون (قدام ترابيزة الفرن)
-  { const tx = KITCHEN.x + 2, ty = KITCHEN.y + 130, tw = 46;
+  { const tx = KITCHEN.x + 2, ty = KITCHEN.y + 130, tw = 58;
     ctx.fillStyle = 'rgba(0,0,0,.18)'; ellipse(ctx, tx + tw / 2, ty + 56, tw / 2 + 2, 7); ctx.fill();
-    ctx.fillStyle = '#6a4426'; ctx.fillRect(tx + 5, ty + 14, 6, 42); ctx.fillRect(tx + tw - 11, ty + 14, 6, 42);
+    ctx.fillStyle = '#6a4426'; ctx.fillRect(tx + 6, ty + 14, 6, 42); ctx.fillRect(tx + tw - 12, ty + 14, 6, 42);
     ctx.fillStyle = '#a87548'; rr(ctx, tx, ty + 4, tw, 12, 5); ctx.fill(); ctx.fillStyle = '#c99a68'; rr(ctx, tx, ty, tw, 8, 4); ctx.fill(); }
 }
 
@@ -1091,18 +1091,18 @@ function doorRoute(w, tx, ty) {
   if (Math.hypot(farP.x - w.x, farP.y - w.y) <= 12 || (w.y < COUNTER_Y) === tAbove) { w.doorStage = null; return null; }
   return farP;
 }
-const stoveX = (i, n) => KITCHEN.x + 86 + i * Math.min(130, 392 / Math.max(1, n - 1));
-const PHONE = { x: KITCHEN.x + 25, y: KITCHEN.y + 128 };
+const stoveX = (i, n) => KITCHEN.x + 92 + i * Math.min(130, 386 / Math.max(1, n - 1));
+const PHONE = { x: KITCHEN.x + 31, y: KITCHEN.y + 122 };
 function drawPhone(ctx, st, rt, t) {
   if (!st.up.phone) { rt._phoneRect = null; return; }
   const ring = rt.phoneCall, sh = ring ? Math.sin(t * 28) * 3 : 0;
-  ctx.save(); ctx.translate(PHONE.x + sh, PHONE.y); ctx.scale(0.62, 0.62);
+  ctx.save(); ctx.translate(PHONE.x + sh, PHONE.y); ctx.scale(1.0, 1.0);
   ctx.fillStyle = '#3a2e28'; rr(ctx, -26, -6, 52, 26, 8); ctx.fill();
   ctx.fillStyle = ring ? '#e0503c' : '#c8453a'; rr(ctx, -30, -16, 60, 14, 7); ctx.fill();
   ctx.fillStyle = '#e8e0d0'; ellipse(ctx, 0, 8, 9, 7); ctx.fill();
   ctx.restore();
-  txt(ctx, '☎', PHONE.x, PHONE.y - 20, 15, ring ? '#ffe898' : '#e8d8b8');
-  rt._phoneRect = { x: PHONE.x - 26, y: PHONE.y - 36, w: 54, h: 70 };
+  txt(ctx, '☎', PHONE.x, PHONE.y - 28, 20, ring ? '#ffe898' : '#e8d8b8');
+  rt._phoneRect = { x: PHONE.x - 36, y: PHONE.y - 44, w: 72, h: 84 };
   if (ring) {
     const bw = 30 + ring.items.length * 26, bx = PHONE.x - 18, by = PHONE.y - 82;
     ctx.fillStyle = '#fffbe8'; rr(ctx, bx, by, bw, 34, 12); ctx.fill(); ctx.strokeStyle = '#e0503c'; ctx.lineWidth = 3; rr(ctx, bx, by, bw, 34, 12); ctx.stroke();
@@ -1381,8 +1381,10 @@ function updateGame(st, rt, dt) {
   // تلفون الدليفري
   if (st.up.phone) {
     rt.delivs = rt.delivs || [];
-    if (rt.phoneCall) { rt.phoneCall.t -= dt; if (rt.phoneCall.t <= 0) { pushMsg(rt, 'فاتك مكالمة دليفري! 📞', PHONE.x - 30, PHONE.y - 60, '#e06060'); rt.phoneCall = null; rt.phoneT = 20 + Math.random() * 20; } }
-    else { rt.phoneT = (rt.phoneT == null ? 12 : rt.phoneT) - dt; if (rt.phoneT <= 0 && rt.delivs.filter(d => d.state !== 'done').length < 3) { const u = DISHES.filter(d => st.unlocked[d.id]); const n = 1 + (Math.random() < 0.5 ? 1 : 0) + (Math.random() < 0.2 ? 1 : 0); rt.phoneCall = { items: Array.from({ length: n }, () => pick(u).id), t: 28 }; } }
+    if (rt.phoneCall && !rt.callView) { rt.phoneCall.t -= dt; if (rt.phoneCall.t <= 0) { pushMsg(rt, 'فاتك مكالمة دليفري! 📞', PHONE.x - 30, PHONE.y - 60, '#e06060'); rt.phoneCall = null; rt.phoneT = 20 + Math.random() * 20; } }
+    else { rt.phoneT = (rt.phoneT == null ? 12 : rt.phoneT) - dt; if (rt.phoneT <= 0 && rt.delivs.filter(d => d.state !== 'done').length < 3) { const u = DISHES.filter(d => st.unlocked[d.id]); const n = 1 + (Math.random() < 0.5 ? 1 : 0) + (Math.random() < 0.2 ? 1 : 0); const its = Array.from({ length: n }, () => pick(u).id); const nm = its.map(id => dishById(id).name).join(' و');
+      const LINES = ['السلام عليكم، ممكن ' + nm + ' توصيل؟', 'ألو؟ عايز ' + nm + ' بسرعة لو سمحتي!', 'مساء الخير، عاوز أطلب ' + nm + ' للبيت.', 'يا مطعم أماني، ابعتي ' + nm + ' لو سمحتي 🙏', 'ألو، عندكم ' + nm + '؟ عايزهم دليفري.'];
+      rt.phoneCall = { items: its, t: 28, look: custLook(), line: pick(LINES) }; } }
     for (const d of rt.delivs) {
       if (d.state !== 'ready') continue;
       const need = {}; d.items.forEach(id => { need[id] = (need[id] || 0) + 1; });
@@ -2031,6 +2033,39 @@ function drawTracker(ctx, st, rt, t) {
   }
   rt._trk = { x, y, w, h };
 }
+function drawCallView(ctx, st, rt, t) {
+  const c = rt.phoneCall; if (!rt.callView || !c) { rt._callBtns = null; return; }
+  ctx.fillStyle = 'rgba(28,24,20,.7)'; ctx.fillRect(0, 0, W, H);
+  const x = 60, y = 290, w = W - 120, h = 456;
+  ctx.fillStyle = '#fbf3df'; rr(ctx, x, y, w, h, 20); ctx.fill(); ctx.strokeStyle = '#c98a2a'; ctx.lineWidth = 4; rr(ctx, x, y, w, h, 20); ctx.stroke();
+  txt(ctx, '📞 مكالمة دليفري', x + w / 2, y + 30, 22, '#8a4b2a');
+  // صورة صغيرة للعميل
+  const cx = x + 90, cy = y + 140;
+  ctx.fillStyle = '#e8dcc0'; ellipse(ctx, cx, cy, 64, 64); ctx.fill();
+  ctx.save(); ellipse(ctx, cx, cy, 64, 64); ctx.clip();
+  drawChibi(ctx, cx, cy + 112, 190, { ...c.look, blink: (t % 4) < 0.12 });
+  ctx.restore();
+  ctx.strokeStyle = '#c98a2a'; ctx.lineWidth = 4; ellipse(ctx, cx, cy, 64, 64); ctx.stroke();
+  // فقاعة كلام
+  const bx = x + 170, by = y + 70, bw = w - 190, bh = 140;
+  ctx.fillStyle = '#fff'; rr(ctx, bx, by, bw, bh, 18); ctx.fill(); ctx.strokeStyle = '#c9b894'; ctx.lineWidth = 3; rr(ctx, bx, by, bw, bh, 18); ctx.stroke();
+  ctx.fillStyle = '#fff'; ctx.beginPath(); ctx.moveTo(bx + 2, by + 70); ctx.lineTo(bx - 20, by + 84); ctx.lineTo(bx + 2, by + 96); ctx.fill();
+  const words = c.line.split(' '); const lines = []; let cur = '';
+  words.forEach(wd => { if ((cur + ' ' + wd).trim().length > 22) { lines.push(cur); cur = wd; } else cur = (cur + ' ' + wd).trim(); }); lines.push(cur);
+  lines.slice(0, 4).forEach((ln, i) => txt(ctx, ln, bx + bw / 2, by + bh / 2 - (Math.min(lines.length, 4) - 1) * 14 + i * 28, 19, '#4a3a2a'));
+  // صور الأطباق
+  txt(ctx, 'اللي طالبه:', x + w / 2, y + 242, 16, '#8a7a5a');
+  const n = c.items.length, cw = 132, gx = x + w / 2 - (n * cw) / 2;
+  c.items.forEach((id, i) => { const d = dishById(id), px = gx + i * cw + cw / 2;
+    ctx.fillStyle = '#f2ecdc'; rr(ctx, px - 60, y + 256, 120, 96, 12); ctx.fill(); ctx.strokeStyle = '#c9b894'; ctx.lineWidth = 2; rr(ctx, px - 60, y + 256, 120, 96, 12); ctx.stroke();
+    drawDishArt(ctx, d.art, px, y + 296, 26); txt(ctx, d.name, px, y + 336, d.name.length > 9 ? 12 : 14, '#4a3a2a'); });
+  const total = Math.round(c.items.reduce((a2, id) => a2 + dishPrice(st, dishById(id)), 0) * 1.3 + 20);
+  txt(ctx, 'الحساب: ' + money(total) + ' (مع التوصيل)', x + w / 2, y + 372, 15, '#c94f4f');
+  const ok = { x: x + 24, y: y + h - 52, w: 230, h: 40 }, no = { x: x + w - 24 - 150, y: y + h - 52, w: 150, h: 40 };
+  ctx.fillStyle = '#5f8f3e'; rr(ctx, ok.x, ok.y, ok.w, ok.h, 12); ctx.fill(); txt(ctx, '✓ اقبلي الأوردر', ok.x + ok.w / 2, ok.y + 21, 17, '#fff');
+  ctx.fillStyle = '#b8483a'; rr(ctx, no.x, no.y, no.w, no.h, 12); ctx.fill(); txt(ctx, '✕ ارفضي', no.x + no.w / 2, no.y + 21, 17, '#fff');
+  rt._callBtns = { ok, no };
+}
 function drawBanner(ctx, st, rt) {
   const b = rt.banner; if (!b) return;
   ctx.fillStyle = 'rgba(28,24,20,.78)'; ctx.fillRect(0, 0, W, H);
@@ -2109,6 +2144,17 @@ function toggleFs() {
 function onTap(st, rt, x, y) {
   if (!st.started) { st.started = true; save(st); return; }
   if (rt.banner) { if (rt.banner.t > 0.4) rt.banner = null; return; }
+  if (rt.callView) {
+    const cb = rt._callBtns || {};
+    if (rt.phoneCall && cb.ok && hit(x, y, cb.ok)) {
+      rt.delivs = rt.delivs || [];
+      const items = rt.phoneCall.items; const sub = items.reduce((a2, id) => a2 + dishPrice(st, dishById(id)), 0);
+      rt.delivs.push({ items, state: 'ready', pay: Math.round(sub * 1.3 + 20), id: Math.random() });
+      pushMsg(rt, 'قبلتي الأوردر ✓ الجرسون هيوصّله 🛵', PHONE.x + 40, PHONE.y - 60, '#7ab648'); rt.phoneCall = null; rt.phoneT = 25 + Math.random() * 25; rt.callView = false;
+    } else if (rt.phoneCall && cb.no && hit(x, y, cb.no)) { pushMsg(rt, 'رفضتي المكالمة', PHONE.x + 40, PHONE.y - 60, '#e8d8b8'); rt.phoneCall = null; rt.phoneT = 20 + Math.random() * 20; rt.callView = false; }
+    else if (!rt.phoneCall) rt.callView = false;
+    return;
+  }
   computeRegions(st, rt);
   // زرار ملء الشاشة (فوق على اليمين)
   if (Math.hypot(x - 618, y - 18) <= 18) { toggleFs(); return; }
@@ -2122,10 +2168,7 @@ function onTap(st, rt, x, y) {
   if (!rt.panel && rt._trk && hit(x, y, rt._trk)) { rt.panel = 'quests'; return; }
   if (!rt.panel && st.up.phone && rt._phoneRect && hit(x, y, rt._phoneRect)) {
     if (rt.phoneCall) {
-      rt.delivs = rt.delivs || [];
-      const items = rt.phoneCall.items; const sub = items.reduce((a2, id) => a2 + dishPrice(st, dishById(id)), 0);
-      rt.delivs.push({ items, state: 'ready', pay: Math.round(sub * 1.3 + 20), id: Math.random() });
-      pushMsg(rt, 'ردّيتي ✓ الأوردر جاهز للتوصيل 🛵', PHONE.x - 30, PHONE.y - 60, '#7ab648'); rt.phoneCall = null; rt.phoneT = 25 + Math.random() * 25;
+      rt.callView = true;
     } else pushMsg(rt, (rt.delivs || []).length ? 'الدليفري شغّال... استني الجرسون يرجع 🛵' : 'التلفون ساكت دلوقتي ☎', PHONE.x - 30, PHONE.y - 60, '#e8d8b8');
     return;
   }
@@ -2379,6 +2422,7 @@ function draw(ctx, st, rt, t) {
   else if (rt.panel === 'kitchen' || rt.panel === 'hall' || rt.panel === 'staff') drawShopPanel(ctx, st, rt, rt.panel);
   else if (rt.panel === 'garden') drawGardenPanel(ctx, st, rt, t);
   else if (rt.panel === 'quests') drawQuestsPanel(ctx, st, rt, t);
+  drawCallView(ctx, st, rt, t);
   drawBanner(ctx, st, rt);
   drawTutorial(ctx, rt, t);
   if (!st.started) {
