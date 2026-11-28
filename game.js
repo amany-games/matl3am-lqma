@@ -87,12 +87,33 @@ const DISHES = [
   { id: 'mangocream', name: 'مانجو كريم', cu: 'sw', price: 70, cook: 7, hearts: 1, batch: 4, unlock: 650, lvl: 3, art: { k: 'bowl', main: '#f0a830', sub: '#f8c860', top: '#f0e2c8' } },
   { id: 'cheesecake', name: 'تشيز كيك', cu: 'sw', price: 85, cook: 8, hearts: 2, batch: 4, unlock: 800, lvl: 3, art: { k: 'plate', main: '#f0e2c8', sub: '#e8d0a0', top: '#c94f4f' } },
   { id: 'chocolava', name: 'شوكولاتة لافا', cu: 'sw', price: 95, cook: 9, hearts: 2, batch: 4, unlock: 1000, lvl: 4, art: { k: 'plate', main: '#4a2a1a', sub: '#6a3a22', top: '#f0e2c8' } },
+  // مشروبات
+  { id: 'water', name: 'مياه معدنية', cu: 'dr', price: 8, cook: 2, hearts: 1, batch: 4, unlock: 0, lvl: 0, art: { k: 'cup', main: '#cfe9f5', sub: '#e8f6fc', top: '#ffffff', hot: false } },
+  { id: 'tea', name: 'شاي', cu: 'dr', price: 12, cook: 3, hearts: 1, batch: 4, unlock: 40, lvl: 0, art: { k: 'cup', main: '#a8501e', sub: '#c8742e', top: '#f0e2c8', hot: true } },
+  { id: 'turkcoffee', name: 'قهوة تركي', cu: 'dr', price: 18, cook: 4, hearts: 1, batch: 4, unlock: 80, lvl: 0, art: { k: 'cup', main: '#4a2a18', sub: '#6a4026', top: '#d8c0a0', hot: true } },
+  { id: 'lemon', name: 'عصير ليمون', cu: 'dr', price: 20, cook: 3, hearts: 1, batch: 4, unlock: 120, lvl: 0, art: { k: 'cup', main: '#e8e060', sub: '#f4f08a', top: '#7ab648', hot: false } },
+  { id: 'orange', name: 'عصير برتقال', cu: 'dr', price: 25, cook: 3, hearts: 1, batch: 4, unlock: 160, lvl: 0, art: { k: 'cup', main: '#f09a2a', sub: '#f8b84a', top: '#f4e0a0', hot: false } },
+  { id: 'karkade', name: 'كركديه', cu: 'dr', price: 22, cook: 3, hearts: 1, batch: 4, unlock: 200, lvl: 0, art: { k: 'cup', main: '#a02848', sub: '#c04868', top: '#e8b0c0', hot: false } },
+  { id: 'tamarind', name: 'تمر هندي', cu: 'dr', price: 24, cook: 3, hearts: 1, batch: 4, unlock: 240, lvl: 1, art: { k: 'cup', main: '#6a3a22', sub: '#8a5434', top: '#d0a070', hot: false } },
+  { id: 'sahlab', name: 'سحلب', cu: 'dr', price: 28, cook: 4, hearts: 1, batch: 4, unlock: 280, lvl: 1, art: { k: 'cup', main: '#f0e4d0', sub: '#f8f0e0', top: '#c98a4a', hot: true } },
+  { id: 'licorice', name: 'عرقسوس', cu: 'dr', price: 22, cook: 3, hearts: 1, batch: 4, unlock: 320, lvl: 1, art: { k: 'cup', main: '#3a2418', sub: '#573726', top: '#a88060', hot: false } },
+  { id: 'sugarcane', name: 'عصير قصب', cu: 'dr', price: 30, cook: 3, hearts: 1, batch: 4, unlock: 380, lvl: 2, art: { k: 'cup', main: '#a8d048', sub: '#c0e068', top: '#e8f4b0', hot: false } },
+  { id: 'guava', name: 'عصير جوافة', cu: 'dr', price: 30, cook: 3, hearts: 1, batch: 4, unlock: 420, lvl: 2, art: { k: 'cup', main: '#e8788a', sub: '#f4a0ac', top: '#f8d0d6', hot: false } },
+  { id: 'mango', name: 'عصير مانجو', cu: 'dr', price: 35, cook: 3, hearts: 1, batch: 4, unlock: 480, lvl: 2, art: { k: 'cup', main: '#f0b020', sub: '#f8cc48', top: '#fce8a0', hot: false } },
+  { id: 'strawberry', name: 'عصير فراولة', cu: 'dr', price: 35, cook: 3, hearts: 1, batch: 4, unlock: 520, lvl: 3, art: { k: 'cup', main: '#e0405a', sub: '#f06a80', top: '#f8b0bc', hot: false } },
+  { id: 'qamar', name: 'قمر الدين', cu: 'dr', price: 26, cook: 3, hearts: 1, batch: 4, unlock: 560, lvl: 3, art: { k: 'cup', main: '#e08a28', sub: '#f0a850', top: '#f6d098', hot: false } },
+  { id: 'cola', name: 'كولا', cu: 'dr', price: 20, cook: 2, hearts: 1, batch: 4, unlock: 600, lvl: 3, art: { k: 'cup', main: '#3a1e14', sub: '#5a3022', top: '#f0e0d0', hot: false } },
+  { id: 'latte', name: 'لاتيه', cu: 'dr', price: 40, cook: 4, hearts: 1, batch: 4, unlock: 650, lvl: 4, art: { k: 'cup', main: '#b88a62', sub: '#d4aa80', top: '#f4e8d8', hot: true } },
+  { id: 'mojito', name: 'موهيتو', cu: 'dr', price: 45, cook: 4, hearts: 1, batch: 4, unlock: 720, lvl: 4, art: { k: 'cup', main: '#a8e090', sub: '#c4f0b0', top: '#4f9a3a', hot: false } },
+  { id: 'smoothie', name: 'سموذي فواكه', cu: 'dr', price: 50, cook: 4, hearts: 1, batch: 4, unlock: 800, lvl: 5, art: { k: 'cup', main: '#e86aa0', sub: '#f490bc', top: '#fcd0e0', hot: false } },
+  { id: 'chocshake', name: 'ميلك شيك شوكولاتة', cu: 'dr', price: 55, cook: 5, hearts: 1, batch: 4, unlock: 900, lvl: 5, art: { k: 'cup', main: '#6a3a28', sub: '#8a5640', top: '#f4ece0', hot: false } },
+  { id: 'vanshake', name: 'ميلك شيك فانيليا', cu: 'dr', price: 55, cook: 5, hearts: 1, batch: 4, unlock: 950, lvl: 6, art: { k: 'cup', main: '#f4e8c8', sub: '#fcf4e0', top: '#e8b0b8', hot: false } },
 ];
 const dishById = id => DISHES.find(d => d.id === id);
 
 const WASH_TIME = 1.2; // ثواني لغسل طبق واحد لكل غسّال
 const FOOD_PAGE = 12;
-const FOOD_CATS = [['all', 'الكل'], ['eg', 'مصري'], ['lb', 'شامي'], ['it', 'إيطالي'], ['sw', 'حلويات'], ['kr', 'كوري'], ['cn', 'صيني']];
+const FOOD_CATS = [['all', 'الكل'], ['eg', 'مصري'], ['lb', 'شامي'], ['it', 'إيطالي'], ['sw', 'حلويات'], ['kr', 'كوري'], ['cn', 'صيني'], ['dr', 'مشروبات 🥤']];
 function foodList(st, rt) {
   let l = DISHES.filter(d => rt.foodCat === 'all' || d.cu === rt.foodCat);
   l = l.slice().sort((a, b) => ((st.unlocked[b.id] ? 1 : 0) - (st.unlocked[a.id] ? 1 : 0)) || (a.unlock - b.unlock));
@@ -314,7 +335,7 @@ function defaultState() {
     coins: 2000, day: 1, served: 0, lost: 0, xp: 0,
     hearts: 20, heartT: 0,
     up: { cook: 0, stove: 0, table: 0, speed: 0, hearts: 0, stock: 0 },
-    unlocked: { koshari: true, ful: true },
+    unlocked: { koshari: true, ful: true, water: true },
     dishLv: {}, dishProg: {},
     stock: {}, // id -> عدد الأطباق الجاهزة
     prices: {}, // id -> سعر البيع اللي هي حددته
@@ -328,7 +349,7 @@ function loadState() {
     const s = JSON.parse(localStorage.getItem(SAVE_KEY) || 'null');
     if (!s || typeof s !== 'object') return defaultState();
     const d = defaultState();
-    const m = { ...d, ...s, up: { ...d.up, ...(s.up || {}) }, unlocked: { ...d.unlocked, ...(s.unlocked || {}) }, stock: { ...(s.stock || {}) }, dishLv: { ...(s.dishLv || {}) }, dishProg: { ...(s.dishProg || {}) }, prices: { ...(s.prices || {}) }, cooking: [] };
+    const m = { ...d, ...s, up: { ...d.up, ...(s.up || {}) }, unlocked: { ...d.unlocked, ...(s.unlocked || {}), water: true }, stock: { ...(s.stock || {}) }, dishLv: { ...(s.dishLv || {}) }, dishProg: { ...(s.dishProg || {}) }, prices: { ...(s.prices || {}) }, cooking: [] };
     if (!m.bonus2) { m.coins = Math.max(m.coins, 2000); m.bonus2 = true; } // منحة الاقتصاد الجديد مرة واحدة
     // تحويل مخزون v1 القديم (sideDishes) لو موجود — تجاهل ببساطة
     return m;
@@ -541,6 +562,20 @@ function drawDishArt(ctx, art, x, y, s) {
     }
     // صوص
     ctx.strokeStyle = '#a83a2a'; ctx.lineWidth = 1.6; ctx.beginPath(); ctx.moveTo(-s * 0.6, s * 0.12); ctx.quadraticCurveTo(0, s * 0.3, s * 0.6, s * 0.1); ctx.stroke();
+  } else if (art.k === 'cup') {
+    const hot = art.hot;
+    if (hot) { // كوباية بإيد
+      shade(ctx, 0, -s * 0.12, s * 0.36, s * 0.3, art.sub, art.main);
+      ctx.strokeStyle = '#c9a888'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(s * 0.36, -s * 0.1, s * 0.13, -1.4, 1.4); ctx.stroke();
+      ctx.fillStyle = art.top; ellipse(ctx, 0, -s * 0.26, s * 0.3, s * 0.1); ctx.fill();
+    } else { // كباية طويلة بقشة وتلج
+      ctx.fillStyle = 'rgba(235,245,250,.9)'; ctx.beginPath(); ctx.moveTo(-s * 0.3, -s * 0.62); ctx.lineTo(s * 0.3, -s * 0.62); ctx.lineTo(s * 0.22, s * 0.2); ctx.lineTo(-s * 0.22, s * 0.2); ctx.closePath(); ctx.fill();
+      const lg = ctx.createLinearGradient(0, -s * 0.45, 0, s * 0.2); lg.addColorStop(0, art.sub); lg.addColorStop(1, art.main);
+      ctx.fillStyle = lg; ctx.beginPath(); ctx.moveTo(-s * 0.27, -s * 0.46); ctx.lineTo(s * 0.27, -s * 0.46); ctx.lineTo(s * 0.21, s * 0.17); ctx.lineTo(-s * 0.21, s * 0.17); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = art.top; ellipse(ctx, 0, -s * 0.46, s * 0.27, s * 0.07); ctx.fill();
+      ctx.fillStyle = 'rgba(255,255,255,.55)'; ctx.fillRect(-s * 0.18, -s * 0.4, s * 0.08, s * 0.5);
+      ctx.strokeStyle = '#e8503c'; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(s * 0.06, -s * 0.2); ctx.lineTo(s * 0.18, -s * 0.85); ctx.stroke();
+    }
   } else {
     // طبق سادة: كومة أكل بلمعة
     shade(ctx, 0, -s * 0.06, s * 0.62, s * 0.36, art.sub, art.main);
@@ -1124,14 +1159,14 @@ function pushMsg(rt, txt, x, y, color) { rt.msgs.push({ txt, x, y, t: 0, color }
 function lookFor(role) {
   return role === 'M' ? { ...pick(MEN_LOOKS) } : role === 'F' ? { ...pick(WOMEN_LOOKS) } : role === 'O' ? { ...pick(OLD_LOOKS) } : { ...pick(CHILD_LOOKS) };
 }
-function wantDish(st) { const u = DISHES.filter(d => st.unlocked[d.id]); const i = u.filter(d => (st.stock[d.id] || 0) > 0); return (i.length && Math.random() < 0.8 ? pick(i) : pick(u)).id; }
+function wantDish(st) { let u = DISHES.filter(d => st.unlocked[d.id]); const dr = u.filter(d => d.cu === 'dr'), fd = u.filter(d => d.cu !== 'dr'); if (dr.length && fd.length) u = Math.random() < 0.3 ? dr : fd; const i = u.filter(d => (st.stock[d.id] || 0) > 0); return (i.length && Math.random() < 0.8 ? pick(i) : pick(u)).id; }
 function spawnCustomer(st, rt) { const before0 = rt.customers.length; spawnCustomer0(st, rt); tagCustomers(st, rt, before0); }
 function spawnCustomer0(st, rt) {
   const occupants = tb => rt.customers.filter(c => c.tbId === tb.id && c.state !== 'leaving').length;
   const freeSeats = tb => 3 - occupants(tb);
   const unlockedIds = DISHES.filter(d => st.unlocked[d.id]);
   const inStock = unlockedIds.filter(d => (st.stock[d.id] || 0) > 0);
-  const want = () => (inStock.length && Math.random() < 0.8 ? pick(inStock) : pick(unlockedIds)).id;
+  const want = () => wantDish(st);
   const upF = openFloors(st).filter(f => f > 0);
   if (upF.length && Math.random() < 0.3 + 0.05 * (upF.length - 1)) {
     const f = pick(upF);
@@ -1583,10 +1618,10 @@ function drawFoodPanel(ctx, st, rt) {
   const cats = FOOD_CATS;
   rt._chips = [];
   cats.forEach((c, i) => {
-    const cx = p.x + p.w - 44 - i * 82;
-    ctx.fillStyle = rt.foodCat === c[0] ? '#c94f4f' : '#e8dcc0'; rr(ctx, cx - 38, p.y + 42, 76, 28, 14); ctx.fill();
-    txt(ctx, c[1], cx, p.y + 57, 14, rt.foodCat === c[0] ? '#fff' : '#5a3a1e');
-    rt._chips.push({ id: c[0], x: cx - 38, y: p.y + 42, w: 76, h: 28 });
+    const cx = p.x + p.w - 40 - i * 72;
+    ctx.fillStyle = rt.foodCat === c[0] ? '#c94f4f' : '#e8dcc0'; rr(ctx, cx - 34, p.y + 42, 68, 28, 14); ctx.fill();
+    txt(ctx, c[1], cx, p.y + 57, c[1].length > 6 ? 11 : 14, rt.foodCat === c[0] ? '#fff' : '#5a3a1e');
+    rt._chips.push({ id: c[0], x: cx - 34, y: p.y + 42, w: 68, h: 28 });
   });
   const fl = foodList(st, rt);
   const list = fl.rows;
@@ -1987,7 +2022,7 @@ function computeRegions(st, rt) {
   const p = panelRect();
   rt._chips = []; rt._foodRows = []; rt._shopRows = []; rt._decoRows = []; rt._priceRows = [];
   if (rt.panel === 'food') {
-    FOOD_CATS.forEach((c0, i) => { const cx = p.x + p.w - 44 - i * 82; rt._chips.push({ id: c0[0], x: cx - 38, y: p.y + 42, w: 76, h: 28 }); });
+    FOOD_CATS.forEach((c0, i) => { const cx = p.x + p.w - 40 - i * 72; rt._chips.push({ id: c0[0], x: cx - 34, y: p.y + 42, w: 68, h: 28 }); });
     const fl2 = foodList(st, rt);
     rt._foodNav = foodNavRects(p, fl2.pages);
     fl2.rows.forEach((d, i) => {
