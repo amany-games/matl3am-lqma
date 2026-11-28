@@ -669,7 +669,7 @@ const W = 640, H = 1248;
 const HALL = { x: 12, y: 66, w: 616, h: 634 };
 const KITCHEN = { x: 12, y: 120, w: 616, h: 320 };
 const SIDE = { x: 12, y: 480, w: 616, h: 270 };
-const WASH = { x: 12, y: 800, w: 616, h: 228 };
+const WASH = { x: 12, y: 800, w: 616, h: 164 };
 const KF = 6; // دور المطبخ
 const ELEV = { x: 544, y: 246, w: 80, h: 128 };
 const ELEV_PT = { x: ELEV.x + ELEV.w / 2, y: ELEV.y + ELEV.h + 34 };
@@ -1020,7 +1020,7 @@ function drawKitchen(ctx, st, t) {
     ctx.fillStyle = '#a87548'; rr(ctx, tx, ty + 4, tw, 12, 5); ctx.fill(); ctx.fillStyle = '#c99a68'; rr(ctx, tx, ty, tw, 8, 4); ctx.fill(); }
 }
 
-const sinkRowY = () => WASH.y + 110;
+const sinkRowY = () => WASH.y + 86;
 const sinkPosX = (st, i) => W / 2 + (i - ((st.sinks || 1) - 1) / 2) * 130 - 24;
 function drawElevator(ctx, rt, t) {
   const open = rt.elevAct && rt.elevAct.floor === rt.floor ? clamp(rt.elevAct.t, 0, 1) : 0;
@@ -1043,12 +1043,12 @@ function drawWashZone(ctx, st, rt, t) {
   ctx.fillStyle = '#6a7a8a'; ctx.fillRect(WASH.x, WASH.y, WASH.w, WASH.h);
   ctx.strokeStyle = '#5d6d7c'; ctx.lineWidth = 1;
   for (let i = 0; i < 17; i++) { ctx.beginPath(); ctx.moveTo(WASH.x + i * 40, WASH.y); ctx.lineTo(WASH.x + i * 40, WASH.y + WASH.h); ctx.stroke(); }
-  for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.moveTo(WASH.x, WASH.y + i * 40); ctx.lineTo(WASH.x + WASH.w, WASH.y + i * 40); ctx.stroke(); }
+  for (let i = 0; i * 40 < WASH.h; i++) { ctx.beginPath(); ctx.moveTo(WASH.x, WASH.y + i * 40); ctx.lineTo(WASH.x + WASH.w, WASH.y + i * 40); ctx.stroke(); }
   // حيطة فاصلة فوق المنطقة
   ctx.fillStyle = '#46545f'; ctx.fillRect(WASH.x - 4, WASH.y - 14, WASH.w + 8, 16);
   ctx.fillStyle = '#37434d'; ctx.fillRect(WASH.x - 4, WASH.y - 14, WASH.w + 8, 4);
-  ctx.fillStyle = '#2e3a44'; rr(ctx, W / 2 - 95, WASH.y + 10, 190, 30, 14); ctx.fill();
-  txt(ctx, '🧽 منطقة الغسيل', W / 2, WASH.y + 26, 15, '#cfe8f8');
+  ctx.fillStyle = '#2e3a44'; rr(ctx, W / 2 - 95, WASH.y + 6, 190, 26, 13); ctx.fill();
+  txt(ctx, '🧽 منطقة الغسيل', W / 2, WASH.y + 20, 13, '#cfe8f8');
   const n = st.sinks || 1, sy = sinkRowY();
   for (let si = 0; si < n; si++) {
     const sx = sinkPosX(st, si);
@@ -1076,8 +1076,16 @@ function drawWashZone(ctx, st, rt, t) {
     ctx.fillStyle = 'rgba(42,32,26,.85)'; rr(ctx, bx, by, 96, 12, 6); ctx.fill();
     ctx.fillStyle = '#5aa9e6'; rr(ctx, bx + 2, by + 2, 92 * clamp((st.washT || 0) / WASH_TIME, 0, 1), 8, 4); ctx.fill();
   }
+  // ركن صغير جنب الأحواض مخصص للغسّالين بس
+  const dwN = st.dishwasher || 0;
+  if (dwN > 0) {
+    const xA = sinkPosX(st, 0) + 60;
+    const xB = sinkPosX(st, Math.min(dwN - 1, n - 1)) + 70 + (dwN - 1) * 30 + 30;
+    ctx.fillStyle = 'rgba(255,255,255,.14)'; rr(ctx, xA, sy - 16, xB - xA, 88, 10); ctx.fill();
+    ctx.strokeStyle = 'rgba(255,255,255,.45)'; ctx.lineWidth = 2; ctx.setLineDash([6, 5]); rr(ctx, xA, sy - 16, xB - xA, 88, 10); ctx.stroke(); ctx.setLineDash([]);
+  }
   // الغسّالين واقفين على الأحواض
-  for (let di = 0; di < (st.dishwasher || 0); di++) {
+  for (let di = 0; di < dwN; di++) {
     const sx = sinkPosX(st, Math.min(di, (st.sinks || 1) - 1)), scrub = st.dirty > 0 ? Math.sin(t * 9 + di * 2) * 2.5 : 0;
     drawChibi(ctx, sx + 70 + di * 30, sy + 58 + scrub * 0.4, 62, { ...COOKS[(3 + di) % COOKS.length], blink: (t + di) % 5 < 0.12 });
     if (st.dirty > 0) {
