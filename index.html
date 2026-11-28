@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<title>مطعم لقمة هنية</title>
+<meta name="description" content="لعبة إدارة مطعم: اختاري الطبق، اطبخي على البوتاجاز، قدّمي للزباين ولمّي الفلوس.">
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2b1d10">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="لقمة هنية">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>
+html, body { margin: 0; padding: 0; background: #241a10; min-height: 100%; }
+body { font-family: Tahoma, "Segoe UI", sans-serif; }
+.rt-wrap { max-width: 640px; margin: 0 auto; padding: 4px 0; }
+.rt-tip { text-align: center; font-size: 12px; color: #8a7a64; padding: 8px 0 2px; }
+canvas.rt-cv { width: 100%; display: block; border-radius: 12px; touch-action: none; }
+</style>
+</head>
+<body>
+<div class="rt-wrap" id="root">
+  <div class="rt-tip">كل حاجة بتحصل على جهازك — مفيش نت ولا إعلانات</div>
+</div>
+<script src="game.js"></script>
+<script>
+(function () {
+  var KEY = 'restaurant-save.v1';
+  var sv = null;
+  try { sv = JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) {}
+  initRestaurant(document.getElementById('root'), {
+    save: sv,
+    onSave: function (s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
+  });
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); });
+  }
+})();
+</script>
+</body>
+</html>
