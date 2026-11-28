@@ -243,12 +243,12 @@ const RODS = [
 ];
 const BAIT = 10;
 const FLOORS = {
-  1: { name: '✨ الدور التاني VIP', mult: 2, wall: '#6a4a5e', wall2: '#523a46', floor: '#9a86a8', floor2: '#86749a', cloth: '#5e3a6e', up: 'vipHall' },
-  2: { name: '✨ الدور التالت VIP', mult: 2.5, wall: '#44587a', wall2: '#34466a', floor: '#a8b4cc', floor2: '#94a2be', cloth: '#3a4a8a', up: 'vip2' },
-  3: { name: '👑 الدور الرابع VIP', mult: 3, wall: '#2e5a46', wall2: '#244a38', floor: '#c8d4b0', floor2: '#b4c29a', cloth: '#c9a04a', up: 'vip3' },
-  5: { name: '🚪 دور الغرف الخاصة', mult: 3.5, wall: '#3e3a4e', wall2: '#2e2a3e', floor: '#b8a890', floor2: '#a89880', cloth: '#7a2a3a', up: 'rooms', rooms: true },
+  1: { name: '✨ الدور التاني VIP', mult: 2, wall: '#7c5258', wall2: '#624046', floor: '#b4939a', floor2: '#9c7c84', cloth: '#6e3a50', up: 'vipHall' },
+  2: { name: '✨ الدور التالت VIP', mult: 2.5, wall: '#54628a', wall2: '#424e70', floor: '#b2bacd', floor2: '#98a2b8', cloth: '#4a5488', up: 'vip2' },
+  3: { name: '👑 الدور الرابع VIP', mult: 3, wall: '#3e6852', wall2: '#305442', floor: '#ccd6b2', floor2: '#b6c29c', cloth: '#cfa64e', up: 'vip3' },
+  5: { name: '🚪 دور الغرف الخاصة', mult: 3.5, wall: '#544a5c', wall2: '#403a4a', floor: '#c0ae92', floor2: '#aa987c', cloth: '#8a3040', up: 'rooms', rooms: true },
   4: { name: '🎭 دور المسرح', mult: 2.5, wall: '#6a1e2e', wall2: '#521624', floor: '#8a5a40', floor2: '#774a34', cloth: '#2a2a3a', up: 'theater', theater: true },
-  6: { name: '🍳 دور المطبخ', mult: 1, wall: '#7d7261', wall2: '#5e5546', floor: '#c3b696', floor2: '#aa9d80', cloth: '#7a5232' },
+  6: { name: '🍳 دور المطبخ', mult: 1, wall: '#8a7154', wall2: '#6e5a40', floor: '#d6ba8e', floor2: '#bc9c72', cloth: '#7a5232' },
 };
 const floorOpen = (st, f) => f === 0 || (f === 1 ? !!st.vipHall : !!(st.up && st.up[FLOORS[f].up]));
 const tablesOn = (st, f) => f === 0 ? st.tables : f === 1 ? (st.tables2 || []) : ((st.fl && st.fl[f]) || []);
@@ -430,12 +430,12 @@ function shade2(hex, f) {
 // شخصيات أنمي بملامح طبيعية وألوان هادية مرسومة بأسلوب لوحات (زي الفيديو المرجعي، رسمة أصلية)
 // opts: skin, hair, hairStyle (bob|long|twin|short|spiky|bun), eye, outfit, pants, apron, hat (chef|band|none),
 //       blink, lashes, old, glasses, walk (اتجاه المشي للأنيميشن)
-const INK = 'rgba(74,52,38,.6)';
+const INK = 'rgba(88,58,36,.55)';
 function drawChibi(ctx, x, y, h, o) {
   h *= 1.16;
   ctx.save();
   ctx.lineJoin = 'round';
-  const headR = h * 0.26, hy = y - h + headR * 1.12;
+  const headR = h * 0.285, hy = y - h + headR * 1.12;
   const bodyTop = hy + headR * 0.72, bodyBot = y - h * 0.13;
   const bw = headR * 1.06;
   // ظل خفيف تحت الرجلين
@@ -544,7 +544,7 @@ function drawChibi(ctx, x, y, h, o) {
     ctx.beginPath(); ctx.moveTo(x - ex + er * 1.25, ey); ctx.lineTo(x + ex - er * 1.25, ey); ctx.stroke();
   }
   // خدود خفيفة + بق صغير
-  ctx.fillStyle = 'rgba(225,130,110,.22)'; ellipse(ctx, x - headR * 0.52, ey + er * 1.6, headR * 0.14, headR * 0.09); ctx.fill(); ellipse(ctx, x + headR * 0.52, ey + er * 1.6, headR * 0.14, headR * 0.09); ctx.fill();
+  ctx.fillStyle = 'rgba(232,124,100,.34)'; ellipse(ctx, x - headR * 0.52, ey + er * 1.6, headR * 0.14, headR * 0.09); ctx.fill(); ellipse(ctx, x + headR * 0.52, ey + er * 1.6, headR * 0.14, headR * 0.09); ctx.fill();
   ctx.strokeStyle = '#8a5a44'; ctx.lineWidth = 1.8; ctx.beginPath(); ctx.arc(x, ey + er * 2.0, headR * 0.12, 0.15 * Math.PI, 0.85 * Math.PI); ctx.stroke();
   if (o.old) { ctx.strokeStyle = 'rgba(120,85,60,.5)'; ctx.lineWidth = 1; ctx.beginPath(); ctx.arc(x - headR * 0.34, ey + er * 1.3, headR * 0.16, 0.2 * Math.PI, 0.8 * Math.PI); ctx.stroke(); ctx.beginPath(); ctx.arc(x + headR * 0.34, ey + er * 1.3, headR * 0.16, 0.2 * Math.PI, 0.8 * Math.PI); ctx.stroke(); }
   // طاقية شيف عالية / باندانا بعقدة
@@ -669,7 +669,7 @@ const W = 640, H = 1248;
 const HALL = { x: 12, y: 66, w: 616, h: 634 };
 const KITCHEN = { x: 12, y: 120, w: 616, h: 320 };
 const SIDE = { x: 12, y: 480, w: 616, h: 270 };
-const WASH = { x: 12, y: 800, w: 616, h: 320 };
+const WASH = { x: 12, y: 800, w: 616, h: 228 };
 const KF = 6; // دور المطبخ
 const ELEV = { x: 544, y: 246, w: 80, h: 128 };
 const ELEV_PT = { x: ELEV.x + ELEV.w / 2, y: ELEV.y + ELEV.h + 34 };
@@ -685,8 +685,8 @@ const NAV = [
 ];
 // أنماط الديكور (تتشال/تتبدل من تاب الصالة)
 const DECOS = {
-  wall: [{ n: 'حيطة دافية', c: '#c9b394', c2: '#b39b78', price: 0 }, { n: 'حيطة خضرا', c: '#9fae8a', c2: '#86977a', price: 350 }, { n: 'حيطة مودرن', c: '#b8bfc9', c2: '#9aa3b0', price: 800 }],
-  floor: [{ n: 'أرضية كلاسيك', c: '#d8c9ae', c2: '#c4b294', price: 0 }, { n: 'أرضية خشب', c: '#b08a5e', c2: '#9a764e', price: 400 }, { n: 'سيراميك مودرن', c: '#cfd4d8', c2: '#b6bcc2', price: 900 }],
+  wall: [{ n: 'حيطة دافية', c: '#dcbd92', c2: '#c4a074', price: 0 }, { n: 'حيطة خضرا', c: '#9fae8a', c2: '#86977a', price: 350 }, { n: 'حيطة مودرن', c: '#b8bfc9', c2: '#9aa3b0', price: 800 }],
+  floor: [{ n: 'أرضية كلاسيك', c: '#cfa87a', c2: '#b28e62', price: 0 }, { n: 'أرضية خشب', c: '#b3804f', c2: '#98683c', price: 400 }, { n: 'سيراميك مودرن', c: '#cfd4d8', c2: '#b6bcc2', price: 900 }],
   cloth: [{ n: 'مفارش حمرا', c: '#c94f4f', price: 0 }, { n: 'مفارش زرقا', c: '#4f6ac9', price: 300 }, { n: 'مفارش دهبي', c: '#d9a040', price: 700 }],
 };
 
@@ -699,13 +699,18 @@ function drawHall(ctx, st, rt, t) {
   const floorC = vip ? FL.floor : (sty && !st.deco.floor ? sty[2] : floor.c), floorC2 = vip ? FL.floor2 : (sty && !st.deco.floor ? sty[3] : floor.c2);
   const clothC = vip ? FL.cloth : cloth.c;
   const scroll = vip ? 0 : rt.hallScroll;
-  // حيطة ثابتة فوق
+  // حيطة ثابتة فوق + ورق حيطة بخطوط خفيفة + كورنيش
   ctx.fillStyle = wallC; ctx.fillRect(HALL.x, HALL.y, HALL.w, 80);
+  ctx.fillStyle = 'rgba(255,244,220,.07)';
+  for (let wx = HALL.x + 10; wx < HALL.x + HALL.w; wx += 26) ctx.fillRect(wx, HALL.y, 4, 70);
+  const wg0 = ctx.createLinearGradient(0, HALL.y + 58, 0, HALL.y + 80);
+  wg0.addColorStop(0, 'rgba(122,82,42,0)'); wg0.addColorStop(1, 'rgba(122,82,42,.30)');
+  ctx.fillStyle = wg0; ctx.fillRect(HALL.x, HALL.y + 58, HALL.w, 22);
   ctx.fillStyle = wallC2; ctx.fillRect(HALL.x, HALL.y + 72, HALL.w, 8);
   // ديكورات الحيطة: مروحة، تليفزيون، تليفون، قايمة معلقة
   ctx.save(); ctx.translate(88, HALL.y + 40);
   ctx.fillStyle = '#7a5a3a'; ellipse(ctx, 0, 0, 6, 6); ctx.fill();
-  ctx.fillStyle = vip ? '#c9a04a' : '#5a7a9a';
+  ctx.fillStyle = vip ? '#e8bc62' : '#d89a54';
   for (let b = 0; b < 3; b++) { const a = t * 3 + b * TAU / 3; ctx.save(); ctx.rotate(a); ellipse(ctx, 0, -14, 5, 14); ctx.fill(); ctx.restore(); }
   ctx.restore();
   ctx.fillStyle = vip ? '#3a2a3e' : '#6a4a2e'; rr(ctx, 180, HALL.y + 10, 64, 46, 4); ctx.fill();
@@ -741,9 +746,9 @@ function drawHall(ctx, st, rt, t) {
   const contentH = HALL.h - 80 + hallMaxScroll(st) + 60;
   ctx.fillStyle = floorC; ctx.fillRect(HALL.x, HALL.y + 80, HALL.w, contentH);
   ctx.strokeStyle = floorC2; ctx.lineWidth = 1;
-  for (let i = -16; i < 34; i++) {
-    ctx.beginPath(); ctx.moveTo(HALL.x + i * 42, HALL.y + 80); ctx.lineTo(HALL.x + i * 42 + 150, HALL.y + 80 + contentH); ctx.stroke();
-    ctx.beginPath(); ctx.moveTo(HALL.x + i * 42, HALL.y + 80 + contentH); ctx.lineTo(HALL.x + i * 42 + 150, HALL.y + 80); ctx.stroke();
+  for (let py = HALL.y + 80, row = 0; py < HALL.y + 80 + contentH; py += 26, row++) {
+    ctx.beginPath(); ctx.moveTo(HALL.x, py); ctx.lineTo(HALL.x + HALL.w, py); ctx.stroke();
+    for (let sx2 = HALL.x + (row % 2) * 62 + 30; sx2 < HALL.x + HALL.w; sx2 += 124) { ctx.beginPath(); ctx.moveTo(sx2, py); ctx.lineTo(sx2, py + 26); ctx.stroke(); }
   }
   // أماكن فاضية في وضع الحطّ/النقل
   if (rt.placeMode && !vip) {
@@ -766,7 +771,8 @@ function drawHall(ctx, st, rt, t) {
   { const ey0 = HALL.y + HALL.h, eh = NAVY - ey0;
     ctx.fillStyle = floorC; ctx.fillRect(HALL.x, ey0, HALL.w, eh);
     ctx.strokeStyle = floorC2; ctx.lineWidth = 1;
-    for (let i = -16; i < 34; i++) { ctx.beginPath(); ctx.moveTo(HALL.x + i * 42, ey0); ctx.lineTo(HALL.x + i * 42 + 150, ey0 + eh); ctx.stroke(); ctx.beginPath(); ctx.moveTo(HALL.x + i * 42, ey0 + eh); ctx.lineTo(HALL.x + i * 42 + 150, ey0); ctx.stroke(); } }
+    for (let py = ey0, row = 0; py < ey0 + eh; py += 26, row++) { ctx.beginPath(); ctx.moveTo(HALL.x, py); ctx.lineTo(HALL.x + HALL.w, py); ctx.stroke();
+      for (let sx2 = HALL.x + (row % 2) * 62 + 30; sx2 < HALL.x + HALL.w; sx2 += 124) { ctx.beginPath(); ctx.moveTo(sx2, py); ctx.lineTo(sx2, py + 26); ctx.stroke(); } } }
   // باب المدخل ثابت + لافتة المطعم المعلقة فوقه (فوق الأرضية عشان متتغطيش)
   ctx.fillStyle = vip ? '#4a3a52' : '#8a5f3a'; rr(ctx, 16, 268, 54, 108, 4); ctx.fill(); ctx.fillStyle = vip ? '#5e4a68' : '#a87548'; rr(ctx, 22, 274, 42, 96, 3); ctx.fill(); ctx.fillStyle = '#d8c9a0'; ellipse(ctx, 54, 324, 4, 4); ctx.fill();
   const nameW = Math.min(210, Math.max(140, String(st.name).length * 11 + 30));
@@ -801,10 +807,10 @@ function drawHall(ctx, st, rt, t) {
   } else rt._cancelRect = null;
 }
 function drawSideChair(ctx, cx, cy, clothC, dir) {
-  ctx.fillStyle = '#6a3a2e'; ctx.fillRect(cx - 10, cy + 8, 4, 12); ctx.fillRect(cx + 6, cy + 8, 4, 12);
-  ctx.fillStyle = '#8a4438'; rr(ctx, cx - 13, cy - 10, 26, 20, 3); ctx.fill();
+  ctx.fillStyle = '#74422e'; ctx.fillRect(cx - 10, cy + 8, 4, 12); ctx.fillRect(cx + 6, cy + 8, 4, 12);
+  ctx.fillStyle = '#9a4c36'; rr(ctx, cx - 13, cy - 10, 26, 20, 3); ctx.fill();
   ctx.fillStyle = clothC; rr(ctx, cx - 10, cy - 7, 20, 14, 2); ctx.fill();
-  ctx.fillStyle = '#8a4438'; rr(ctx, cx + (dir === 1 ? -19 : 13), cy - 20, 6, 32, 2); ctx.fill();
+  ctx.fillStyle = '#9a4c36'; rr(ctx, cx + (dir === 1 ? -19 : 13), cy - 20, 6, 32, 2); ctx.fill();
   ctx.strokeStyle = INK; ctx.lineWidth = 1; rr(ctx, cx - 13, cy - 10, 26, 20, 3); ctx.stroke();
 }
 function drawVase(ctx, x, y) {
@@ -850,19 +856,19 @@ function drawTable(ctx, tb, clothC, t, shapeIn) {
   drawSideChair(ctx, x - hw - 10, y + 4, clothC, 1);
   drawSideChair(ctx, x + hw + 10, y + 4, clothC, -1);
   // رجلين الترابيزة الخشب
-  ctx.fillStyle = '#5a3a24';
+  ctx.fillStyle = '#644026';
   ctx.fillRect(x - hw + 12, y + 14, 7, 24); ctx.fillRect(x + hw - 19, y + 14, 7, 24);
   ctx.fillStyle = '#4a2e1a';
   ctx.fillRect(x - hw + 12, y + 34, 7, 4); ctx.fillRect(x + hw - 19, y + 34, 7, 4);
   // إطار خشبي + قماش (زوايا مربعة)
   if (shp === 'round') {
-    ctx.fillStyle = '#6a4326'; ellipse(ctx, x, y + 2, hw, 24); ctx.fill();
+    ctx.fillStyle = '#7a4e2c'; ellipse(ctx, x, y + 2, hw, 24); ctx.fill();
     ctx.strokeStyle = INK; ctx.lineWidth = 1.3; ellipse(ctx, x, y + 2, hw, 24); ctx.stroke();
     ctx.fillStyle = clothC; ellipse(ctx, x, y - 2, hw - 6, 21); ctx.fill();
     ctx.fillStyle = 'rgba(255,255,255,.15)'; ellipse(ctx, x - 6, y - 8, hw - 22, 10); ctx.fill();
     ctx.strokeStyle = 'rgba(74,44,28,.45)'; ctx.lineWidth = 1.2; ellipse(ctx, x, y - 2, hw - 6, 21); ctx.stroke();
   } else {
-  ctx.fillStyle = '#6a4326'; rr(ctx, x - hw, y - 14, hw * 2, 34, 4); ctx.fill();
+  ctx.fillStyle = '#7a4e2c'; rr(ctx, x - hw, y - 14, hw * 2, 34, 4); ctx.fill();
   ctx.strokeStyle = INK; ctx.lineWidth = 1.3; rr(ctx, x - hw, y - 14, hw * 2, 34, 4); ctx.stroke();
   ctx.fillStyle = clothC; rr(ctx, x - hw + 7, y - 17, hw * 2 - 14, 30, 3); ctx.fill();
   ctx.fillStyle = 'rgba(60,20,15,.16)'; rr(ctx, x - hw + 7, y + 3, hw * 2 - 14, 10, 3); ctx.fill();
@@ -883,8 +889,8 @@ function drawTable(ctx, tb, clothC, t, shapeIn) {
   }
   // كرسي قدام في النص
   const fy = y + 46;
-  ctx.fillStyle = '#6a3a2e'; ctx.fillRect(x - 11, fy + 2, 4, 10); ctx.fillRect(x + 7, fy + 2, 4, 10);
-  ctx.fillStyle = '#8a4438'; rr(ctx, x - 14, fy - 8, 28, 12, 3); ctx.fill();
+  ctx.fillStyle = '#74422e'; ctx.fillRect(x - 11, fy + 2, 4, 10); ctx.fillRect(x + 7, fy + 2, 4, 10);
+  ctx.fillStyle = '#9a4c36'; rr(ctx, x - 14, fy - 8, 28, 12, 3); ctx.fill();
   ctx.fillStyle = clothC; rr(ctx, x - 11, fy - 10, 22, 10, 2); ctx.fill();
   ctx.strokeStyle = INK; ctx.lineWidth = 1; rr(ctx, x - 14, fy - 8, 28, 12, 3); ctx.stroke();
   // ڤازة ورد في نص الترابيزة
@@ -910,10 +916,22 @@ function drawOrderTickets(ctx, st, rt, t) {
   });
 }
 function drawSideboard(ctx, st, t) {
-  ctx.fillStyle = '#8a5f3a'; rr(ctx, SIDE.x, SIDE.y + 30, SIDE.w, SIDE.h - 40, 6); ctx.fill();
-  ctx.fillStyle = '#a87548'; rr(ctx, SIDE.x - 4, SIDE.y + 22, SIDE.w + 8, 18, 5); ctx.fill();
-  ctx.fillStyle = '#7a5232'; ctx.fillRect(SIDE.x + 8, SIDE.y + SIDE.h - 34, SIDE.w - 16, 8);
-  txt(ctx, 'البوفيه — دوسي على طبق عشان تطبخيه تاني 🍳', SIDE.x + SIDE.w / 2, SIDE.y + 12, 14, '#fff');
+  // ترابيزة بوفيه كبيرة واحدة عليها كل الأطباق
+  const tbx = SIDE.x + 18, tbw = SIDE.w - 36;
+  ctx.fillStyle = 'rgba(0,0,0,.16)'; ellipse(ctx, tbx + tbw / 2, SIDE.y + 196, tbw / 2 + 8, 10); ctx.fill();
+  ctx.fillStyle = '#6a4426';
+  [tbx + 16, tbx + tbw / 2 - 5, tbx + tbw - 26].forEach(lx => { ctx.fillRect(lx, SIDE.y + 84, 10, 110); ctx.fillRect(lx - 2, SIDE.y + 188, 14, 6); });
+  // الرف التحتياني للصف التاني من الأطباق
+  ctx.fillStyle = '#8a5a34'; rr(ctx, tbx + 6, SIDE.y + 128, tbw - 12, 12, 4); ctx.fill();
+  ctx.fillStyle = '#b8834f'; rr(ctx, tbx + 6, SIDE.y + 126, tbw - 12, 5, 3); ctx.fill();
+  // سطح الترابيزة الرئيسي بمفرش
+  ctx.fillStyle = '#7a4e2c'; rr(ctx, tbx, SIDE.y + 70, tbw, 18, 6); ctx.fill();
+  ctx.fillStyle = '#e8d8b8'; rr(ctx, tbx - 6, SIDE.y + 62, tbw + 12, 14, 7); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.3)'; rr(ctx, tbx - 6, SIDE.y + 62, tbw + 12, 5, 3); ctx.fill();
+  // أطراف المفرش النازلة
+  ctx.fillStyle = '#d8c4a0';
+  for (let fi = 0; fi < 12; fi++) { rr(ctx, tbx - 4 + fi * ((tbw + 8) / 12) + 1, SIDE.y + 74, (tbw + 8) / 12 - 2, 9, 2); ctx.fill(); }
+  txt(ctx, 'البوفيه — دوسي على طبق عشان تطبخيه تاني 🍳', SIDE.x + SIDE.w / 2, SIDE.y + 12, 14, '#4a3a28');
   const entries = Object.keys(st.stock).filter(id => st.stock[id] > 0);
   entries.slice(0, st.sideSlots).forEach((id, i) => {
     const d = dishById(id);
@@ -927,7 +945,7 @@ function drawSideboard(ctx, st, t) {
     ctx.fillStyle = '#7ab648'; ellipse(ctx, px + 30, py - 14, 11, 11); ctx.fill();
     txt(ctx, '🍳', px + 30, py - 13, 11, '#fff');
   });
-  if (!entries.length) txt(ctx, 'لّسه مفيش أكل متجهز', SIDE.x + SIDE.w / 2, SIDE.y + 70, 15, 'rgba(255,255,255,.75)');
+  if (!entries.length) txt(ctx, 'لّسه مفيش أكل متجهز', SIDE.x + SIDE.w / 2, SIDE.y + 104, 15, 'rgba(90,58,30,.7)');
 }
 function drawKitchen(ctx, st, t) {
   ctx.fillStyle = '#9a8a72'; ctx.fillRect(KITCHEN.x, KITCHEN.y, KITCHEN.w, KITCHEN.h);
@@ -1021,7 +1039,7 @@ function drawWashZone(ctx, st, rt, t) {
   ctx.fillStyle = '#6a7a8a'; ctx.fillRect(WASH.x, WASH.y, WASH.w, WASH.h);
   ctx.strokeStyle = '#5d6d7c'; ctx.lineWidth = 1;
   for (let i = 0; i < 17; i++) { ctx.beginPath(); ctx.moveTo(WASH.x + i * 40, WASH.y); ctx.lineTo(WASH.x + i * 40, WASH.y + WASH.h); ctx.stroke(); }
-  for (let i = 0; i < 9; i++) { ctx.beginPath(); ctx.moveTo(WASH.x, WASH.y + i * 40); ctx.lineTo(WASH.x + WASH.w, WASH.y + i * 40); ctx.stroke(); }
+  for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.moveTo(WASH.x, WASH.y + i * 40); ctx.lineTo(WASH.x + WASH.w, WASH.y + i * 40); ctx.stroke(); }
   // حيطة فاصلة فوق المنطقة
   ctx.fillStyle = '#46545f'; ctx.fillRect(WASH.x - 4, WASH.y - 14, WASH.w + 8, 16);
   ctx.fillStyle = '#37434d'; ctx.fillRect(WASH.x - 4, WASH.y - 14, WASH.w + 8, 4);
@@ -1070,7 +1088,9 @@ function drawKitchenFloor(ctx, st, rt, t) {
   ctx.fillStyle = FL.wall2; ctx.fillRect(HALL.x, HALL.y + 46, HALL.w, 8);
   ctx.fillStyle = FL.floor; ctx.fillRect(HALL.x, HALL.y + 54, HALL.w, NAVY - HALL.y - 54);
   ctx.strokeStyle = FL.floor2; ctx.lineWidth = 1;
-  for (let i = 0; i < 7; i++) { ctx.beginPath(); ctx.moveTo(HALL.x, HALL.y + 54 + i * 52); ctx.lineTo(HALL.x + HALL.w, HALL.y + 54 + i * 52); ctx.stroke(); }
+  for (let i = 0; i < 22; i++) { const ty2 = HALL.y + 54 + i * 52;
+    ctx.beginPath(); ctx.moveTo(HALL.x, ty2); ctx.lineTo(HALL.x + HALL.w, ty2); ctx.stroke();
+    for (let sx2 = HALL.x + (i % 2) * 44; sx2 < HALL.x + HALL.w; sx2 += 88) { ctx.beginPath(); ctx.moveTo(sx2, ty2); ctx.lineTo(sx2, ty2 + 52); ctx.stroke(); } }
   ctx.fillStyle = '#c9a04a'; rr(ctx, W / 2 - 100, HALL.y + 6, 200, 28, 14); ctx.fill();
   txt(ctx, FL.name, W / 2, HALL.y + 21, 15, '#3a2a1e');
   { const fl = openFloors(st), ix = fl.indexOf(rt.floor);
@@ -1146,7 +1166,7 @@ function drawBills(ctx, st, rt, t) {
   });
 }
 function drawHUD(ctx, st, t) {
-  ctx.fillStyle = 'rgba(28,24,20,.94)'; ctx.fillRect(0, 0, W, 60);
+  ctx.fillStyle = 'rgba(46,32,20,.95)'; ctx.fillRect(0, 0, W, 60);
   txt(ctx, DAYS_AR[(st.day - 1) % 7] + ' • الجاي بعد ' + mmss(st.dayT), 14, 18, 14, '#f0e2c8', 'left');
   ctx.fillStyle = '#e8c048'; ellipse(ctx, 470, 18, 10, 10); ctx.fill();
   ctx.fillStyle = '#a87818'; ellipse(ctx, 470, 18, 6.5, 6.5); ctx.fill();
@@ -1170,14 +1190,21 @@ function drawHUD(ctx, st, t) {
   ctx.stroke();
 }
 function drawNav(ctx, st, rt) {
-  ctx.fillStyle = '#3a322a'; ctx.fillRect(0, NAVY, W, H - NAVY);
+  const ng = ctx.createLinearGradient(0, NAVY, 0, H); ng.addColorStop(0, '#503e2a'); ng.addColorStop(1, '#2e2418');
+  ctx.fillStyle = ng; ctx.fillRect(0, NAVY, W, H - NAVY);
+  ctx.fillStyle = 'rgba(255,224,160,.25)'; ctx.fillRect(0, NAVY, W, 2);
   NAV.forEach((n, i) => {
     const nw = W / NAV.length, bx = nw / 2 + i * nw;
     const active = rt.panel === n.id;
-    ctx.fillStyle = active ? '#5a4a38' : 'rgba(255,255,255,.06)'; rr(ctx, bx - nw / 2 + 3, NAVY + 8, nw - 6, 68, 10); ctx.fill();
-    if (active) { ctx.strokeStyle = '#e8c048'; ctx.lineWidth = 2; rr(ctx, bx - nw / 2 + 3, NAVY + 8, nw - 6, 68, 10); ctx.stroke(); }
+    if (active) {
+      const ag = ctx.createRadialGradient(bx, NAVY + 40, 6, bx, NAVY + 40, 52);
+      ag.addColorStop(0, 'rgba(255,206,110,.34)'); ag.addColorStop(1, 'rgba(255,206,110,0)');
+      ctx.fillStyle = ag; ctx.fillRect(bx - nw / 2, NAVY, nw, 84);
+    }
+    ctx.fillStyle = active ? '#7a5c36' : 'rgba(255,238,208,.07)'; rr(ctx, bx - nw / 2 + 3, NAVY + 8, nw - 6, 68, 12); ctx.fill();
+    if (active) { ctx.strokeStyle = '#f0c060'; ctx.lineWidth = 2; rr(ctx, bx - nw / 2 + 3, NAVY + 8, nw - 6, 68, 12); ctx.stroke(); }
     txt(ctx, n.icon, bx, NAVY + 28, 22, '#fff');
-    txt(ctx, n.name, bx, NAVY + 56, 14, active ? '#ffe898' : '#d8c9b0');
+    txt(ctx, n.name, bx, NAVY + 56, 14, active ? '#ffe898' : '#e2cfa8');
     if ((n.id === 'garden' && st.garden && (st.garden.plots.some(pl => pl.done) || (st.farm && st.farm.pens.some(pn => pn.ready)))) || (n.id === 'quests' && qClaimable(st)) || (n.id === 'store' && st.wh && ['veg', 'fish', 'farm'].some(g => whHave(st, g) < 3))) {
       ctx.fillStyle = '#7ab648'; ctx.beginPath(); ctx.arc(bx + 26, NAVY + 14, 8, 0, TAU); ctx.fill();
       ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
@@ -1548,7 +1575,7 @@ function updateGame(st, rt, dt) {
       cu.patience -= dt / 38;
       if (rt.waiters.length && !cu.waiterOnIt) {
         const w = rt.waiters.find(w2 => !w2.task);
-        if (w && (st.stock[cu.dishId] || 0) > 0 && st.plates > 0) { cu.waiterOnIt = true; w.task = { cust: cu, phase: 'fetch' }; }
+        if (w && (st.stock[cu.dishId] || 0) > 0 && st.plates > 0) { cu.waiterOnIt = true; w.task = { cust: cu, phase: 'greet' }; }
       }
       if (cu.patience <= 0) {
         const tb = tablesOn(st, cu.floor || 0).find(t2 => t2.id === cu.tbId); if (tb) tb.angry = 1;
@@ -1612,8 +1639,8 @@ function updateGame(st, rt, dt) {
   for (const w of rt.waiters) {
     w.moving = false;
     if (!w.task) {
-      const wi = rt.waiters.indexOf(w); const home = { x: SIDE.x + 80 + wi * 78, y: SIDE.y + SIDE.h - 58 + (wi % 2) * 22 };
-      const hg = wNavGoal(st, rt, w, home.x, home.y, KF, dt);
+      const wi = rt.waiters.indexOf(w); const home = { x: ELEV.x - 26 - (wi % 3) * 46, y: ELEV_PT.y + 8 + Math.floor(wi / 3) * 42 };
+      const hg = wNavGoal(st, rt, w, home.x, home.y, 0, dt);
       if (!hg) continue;
       const hdx = hg.x - w.x, hdy = hg.y - w.y, hdist = Math.hypot(hdx, hdy);
       if (hdist > 4) { const hsp = 90 * (st.waiterLv || 1) * dt; w.x += hdx / hdist * Math.min(hsp, hdist); w.y += hdy / hdist * Math.min(hsp, hdist); }
@@ -1631,6 +1658,8 @@ function updateGame(st, rt, dt) {
       if (w.task.phase === 'fetch') { tf = KF; target = { x: SIDE.x + 70 + rt.waiters.indexOf(w) * 44, y: SIDE.y + 46 }; }
       else { tf = cu.floor || 0; target = { x: tb.x + 60, y: Math.max(((tf === 0 && rt.floor === 0) ? tbVisY(rt, tb) : tb.y) + 10, 120) }; }
     }
+    // أول ما يوصل الترابيزة في greet: وقفة قصيرة يسجّل فيها الطلب
+    if (w.task.cust && w.task.phase === 'greetwait') { w.greetT = (w.greetT == null ? 0.7 : w.greetT) - dt; }
     const goal = wNavGoal(st, rt, w, target.x, target.y, tf, dt);
     if (!goal) continue;
     const dx = goal.x - w.x, dy = goal.y - w.y, dist = Math.hypot(dx, dy);
@@ -1654,6 +1683,20 @@ function updateGame(st, rt, dt) {
       continue;
     }
     const cu = w.task.cust;
+    if (w.task.phase === 'greet') {
+      if (cu.state !== 'order') { w.task = null; cu.waiterOnIt = false; continue; }
+      w.task.phase = 'greetwait'; w.greetT = 0.7; continue;
+    }
+    if (w.task.phase === 'greetwait') {
+      if (cu.state !== 'order') { w.task = null; cu.waiterOnIt = false; continue; }
+      if (w.greetT == null) w.greetT = 0.7;
+      if (w.greetT <= 0) {
+        w.greetT = null;
+        if ((st.stock[cu.dishId] || 0) > 0 && st.plates > 0) w.task.phase = 'fetch';
+        else { w.task = null; cu.waiterOnIt = false; }
+      }
+      continue;
+    }
     if (w.task.phase === 'fetch') {
       if (cu.state !== 'order' || (st.stock[cu.dishId] || 0) <= 0 || st.plates <= 0) { w.task = null; if (cu) cu.waiterOnIt = false; continue; }
       st.stock[cu.dishId]--; st.plates--; w.carry = dishById(cu.dishId); w.task.phase = 'deliver';
@@ -2331,23 +2374,34 @@ function drawDelivPrep(ctx, st, rt, t) {
     if (dp.bag[i]) { const dd = dishById(dp.bag[i]); drawDishArt(ctx, dd.art, px, py + 32, 22); txt(ctx, dd.name, px, py + 64, 11, '#4a3a2a'); }
     else txt(ctx, '؟', px, py + 44, 22, '#b0a48c');
     bag.push({ i, x: px - 48, y: py, w: 96, h: 80 }); }
-  txt(ctx, 'المنيو — أي طبق مفتوح بيتعمل طازة للأوردر فورًا:', x + w - 24, y + 322, 14, '#4a3a2a', 'right');
+  txt(ctx, 'المنيو — اسحبيه عشان تشوفي كل الأصناف المفتوحة (أكل + مشروبات + حلويات):', x + w - 24, y + 322, 13, '#4a3a2a', 'right');
   const menu = [], un = DISHES.filter(dd => st.unlocked[dd.id]);
-  un.slice(0, 8).forEach((dd, i) => { const col = i % 4, row = Math.floor(i / 4), px = x + w - 140 - col * 126, py = y + 336 + row * 92;
+  const gvx = x + 14, gvy = y + 334, gvw = w - 28, gvh = y + h - 60 - 16 - gvy;
+  const pRows = Math.ceil(un.length / 4), pContent = pRows * 92, pMax = Math.max(0, pContent - gvh);
+  rt._prepMax = pMax; rt.prepScroll = clamp(rt.prepScroll || 0, 0, pMax);
+  ctx.save(); ctx.beginPath(); ctx.rect(gvx, gvy, gvw, gvh); ctx.clip(); ctx.translate(0, -rt.prepScroll);
+  un.forEach((dd, i) => { const col = i % 4, row = Math.floor(i / 4), px = x + w - 140 - col * 126, py = y + 336 + row * 92;
     const needN = d.items.filter(b => b === dd.id).length;
     ctx.fillStyle = '#f2ecdc'; rr(ctx, px, py, 116, 82, 12); ctx.fill();
     ctx.strokeStyle = '#c9b894'; ctx.lineWidth = 2; rr(ctx, px, py, 116, 82, 12); ctx.stroke();
     drawDishArt(ctx, dd.art, px + 58, py + 32, 22);
     txt(ctx, dd.name, px + 58, py + 62, dd.name.length > 9 ? 10 : 12, '#4a3a2a');
     if (needN) { ctx.fillStyle = '#c94f4f'; ellipse(ctx, px + 16, py + 16, 11, 11); ctx.fill(); txt(ctx, an(needN), px + 16, py + 17, 11, '#fff'); }
-    menu.push({ id: dd.id, x: px, y: py, w: 116, h: 82 }); });
+    if (py - rt.prepScroll + 82 > gvy - 4 && py - rt.prepScroll < gvy + gvh + 4) menu.push({ id: dd.id, x: px, y: py - rt.prepScroll, w: 116, h: 82 }); });
+  ctx.restore();
+  if (pMax > 0) {
+    ctx.fillStyle = 'rgba(90,58,30,.18)'; rr(ctx, x + w - 12, gvy, 5, gvh, 3); ctx.fill();
+    const th2 = Math.max(26, gvh * gvh / pContent);
+    ctx.fillStyle = 'rgba(90,58,30,.55)'; rr(ctx, x + w - 12, gvy + (gvh - th2) * (rt.prepScroll / pMax), 5, th2, 3); ctx.fill();
+    txt(ctx, '⇕', x + w - 30, gvy + gvh - 8, 14, 'rgba(90,58,30,.6)');
+  }
   const full = dp.bag.length === n;
   const send = { x: x + 30, y: y + h - 60, w: w - 200, h: 44 }, close = { x: x + w - 140, y: y + h - 60, w: 110, h: 44 };
   ctx.fillStyle = full ? '#5f8f3e' : '#a8a094'; rr(ctx, send.x, send.y, send.w, send.h, 12); ctx.fill();
   txt(ctx, 'ابعتي الأوردر 🛵', send.x + send.w / 2, send.y + 24, 17, '#fff');
   ctx.fillStyle = '#b8483a'; rr(ctx, close.x, close.y, close.w, close.h, 12); ctx.fill();
   txt(ctx, 'قفل', close.x + close.w / 2, close.y + 24, 16, '#fff');
-  rt._prepRects = { send, close, menu, bag };
+  rt._prepRects = { send, close, menu, bag, gridView: { x: gvx, y: gvy, w: gvw, h: gvh } };
 }
 function drawBanner(ctx, st, rt) {
   const b = rt.banner; if (!b) return;
@@ -2470,7 +2524,7 @@ function onTap(st, rt, x, y) {
     if (rt.phoneCall) { rt.callView = true; }
     else {
       const rd0 = (rt.delivs || []).find(d => d.state === 'ready');
-      if (rd0) rt.delivPrep = { order: rd0, bag: [] };
+      if (rd0) { rt.delivPrep = { order: rd0, bag: [] }; rt.prepScroll = 0; }
       else pushMsg(rt, (rt.delivs || []).some(d => d.state === 'away') ? 'الموصّل في الطريق... 🛵' : 'التلفون ساكت دلوقتي ☎', PHONE.x + 40, PHONE.y - 60, '#e8d8b8');
     }
     return;
@@ -2727,7 +2781,7 @@ function onTap(st, rt, x, y) {
 // ---------- الرسم الرئيسي ----------
 function draw(ctx, st, rt, t) {
   silverOn = !!(st.up && st.up.silver);
-  ctx.fillStyle = '#7a6a54'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#6e5840'; ctx.fillRect(0, 0, W, H);
   if (rt.floor === KF) {
     drawKitchenFloor(ctx, st, rt, t);
     drawStaff(ctx, st, rt, t);
@@ -2741,6 +2795,9 @@ function draw(ctx, st, rt, t) {
   drawChatter(ctx, st, rt);
   drawCustomers(ctx, st, rt, t);
   drawTracker(ctx, st, rt, t);
+  { const lg = ctx.createRadialGradient(W / 2, 260, 90, W / 2, 400, 780);
+    lg.addColorStop(0, 'rgba(255,216,150,.13)'); lg.addColorStop(0.55, 'rgba(255,192,116,.06)'); lg.addColorStop(1, 'rgba(58,32,12,.16)');
+    ctx.fillStyle = lg; ctx.fillRect(0, 60, W, NAVY - 60); }
   drawHUD(ctx, st, t);
   drawNav(ctx, st, rt);
   for (const m of rt.msgs) { ctx.globalAlpha = clamp(1 - (m.t - 1.4), 0, 1); txt(ctx, m.txt, m.x, m.y, 15, m.color); ctx.globalAlpha = 1; }
@@ -2859,13 +2916,21 @@ function mount(canvas, opts) {
     if (dyc > 70 && ix > 0) { rt.floor = fl[ix - 1]; rt.placeMode = null; return true; }
     return false;
   };
-  canvas.addEventListener('pointerdown', e => { pd = { x: e.clientX, y: e.clientY, scroll: rt.hallScroll, moved: false, switched: false }; });
+  canvas.addEventListener('pointerdown', e => { pd = { x: e.clientX, y: e.clientY, scroll: rt.hallScroll, prep: rt.prepScroll || 0, moved: false, switched: false }; });
   canvas.addEventListener('pointermove', e => {
     if (!pd) return;
     const rect = canvas.getBoundingClientRect();
     const gy = (pd.y - rect.top) / rect.height * H;
     const dy = e.clientY - pd.y;
     const dyc = dy / rect.height * H;
+    if (rt.delivPrep) {
+      const gv = (rt._prepRects || {}).gridView;
+      if (gv && gy > gv.y && gy < gv.y + gv.h && (rt._prepMax || 0) > 0) {
+        if (Math.abs(dy) > 8) pd.moved = true;
+        rt.prepScroll = clamp(pd.prep - dyc, 0, rt._prepMax);
+      } else if (Math.abs(dy) > 8) pd.moved = true;
+      return;
+    }
     const ms = hallMaxScroll(st);
     if (!rt.floor && ms > 0 && gy > HALL.y && gy < HALL.y + HALL.h) {
       const want = pd.scroll - dyc;
