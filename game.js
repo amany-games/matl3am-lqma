@@ -1143,7 +1143,8 @@ const PLATES = [{ dx: -40, dy: -2 }, { dx: 40, dy: -2 }, { dx: 2, dy: 14 }];
 const slotsCount = st => (2 + (st.hallX || 0)) * 2;
 const hallMaxScroll = st => Math.max(0, 315 + (1 + (st.hallX || 0)) * 135 - (HALL.y + HALL.h));
 const tbVisY = (rt, tb) => tb.y - (rt.floor ? 0 : rt.hallScroll);
-const seatPos = (st, rt, tb, seat) => ({ x: tb.x + SEATS[seat].dx * (tb.big ? 1.15 : 1), y: tbVisY(rt, tb) + SEATS[seat].dy });
+const tblHw = (st, tb) => { const h0 = tb.big ? 86 : tb.square ? 52 : 66; return st.shape === 'round' ? Math.round(h0 * 0.74) : st.shape === 'square' ? Math.round(h0 * 0.64) : h0; };
+const seatPos = (st, rt, tb, seat) => { const hw = tblHw(st, tb) + 10, vy = tbVisY(rt, tb); return seat === 0 ? { x: tb.x - hw, y: vy + 20 } : seat === 1 ? { x: tb.x + hw, y: vy + 20 } : { x: tb.x, y: vy + 60 }; };
 const platePos = (st, rt, tb, seat) => ({ x: tb.x + PLATES[seat].dx * (tb.big ? 1.2 : 1), y: tbVisY(rt, tb) + PLATES[seat].dy });
 const floorTables = (st, rt) => tablesOn(st, rt.floor || 0);
 const COUNTER_Y = 706;
@@ -1399,7 +1400,8 @@ function updateGame(st, rt, dt) {
   }
   // زباين جداد
   rt.nextCust -= dt;
-  if (rt.nextCust <= 0) { spawnCustomer(st, rt); rt.nextCust = clamp(9 - shopLv(st) * 0.4 - (st.tables.length - 3), 3.5, 9) * rnd(0.8, 1.2); }
+  if (rt.nextCust <= 0 && rt.customers.filter(c => c.state !== 'leaving').length >= Math.ceil(allTables(st).length * 1.5) + 1) rt.nextCust = 3;
+  else if (rt.nextCust <= 0) { spawnCustomer(st, rt); rt.nextCust = clamp(15 - shopLv(st) * 0.4 - (st.tables.length - 3) * 0.6, 7, 15) * rnd(0.85, 1.25); }
   // حركة الزباين
   for (let i = rt.customers.length - 1; i >= 0; i--) {
     const cu = rt.customers[i];
@@ -1726,6 +1728,7 @@ function drawCustomers(ctx, st, rt, t) {
     const bob = walking ? Math.abs(Math.sin(t * 9)) * 3 : Math.sin(t * 2.2 + cu.x) * 1.2;
     if (cu.state === 'eating' && cu.servedDish) { const tb = floorTables(st, rt).find(t2 => t2.id === cu.tbId); if (tb) { const pp = platePos(st, rt, tb, cu.seat); drawDishArt(ctx, cu.servedDish.art, pp.x, pp.y, 24); } }
     drawChibi(ctx, cu.x, cu.y - bob, cu.child ? 58 : 86, { ...cu.look, blink: (t + cu.x * 0.1) % 3.8 < 0.12 });
+    if (['think', 'order', 'eating', 'waiting'].includes(cu.state) && !walking) { ctx.fillStyle = '#8a4438'; rr(ctx, cu.x - 17, cu.y - 14, 34, 16, 4); ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 1; rr(ctx, cu.x - 17, cu.y - 14, 34, 16, 4); ctx.stroke(); ctx.fillStyle = 'rgba(255,255,255,.12)'; rr(ctx, cu.x - 14, cu.y - 12, 28, 5, 2); ctx.fill(); }
     if (cu.vip) txt(ctx, '⭐', cu.x + 26, cu.y - 84, 16, '#c9a04a');
     if (cu.badge) txt(ctx, cu.badge, cu.x + 26, cu.y - 84, 16, '#fff');
     if (cu.state === 'think') drawBubble(ctx, cu.x, bubbleAnchorY(cu), 'think', null, t);
