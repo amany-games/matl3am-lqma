@@ -1,5 +1,5 @@
 // مهم: غيّري VERSION مع كل نشر جديد عشان المتصفح يحدّث اللعبة
-const VERSION = 'v2.6.0';
+const VERSION = 'v2.6.1';
 const C = 'lqma-' + VERSION;
 const CORE = ['./', 'index.html', 'game.js', 'manifest.json', 'icon-180.png', 'icon-192.png', 'icon-512.png', 'icon-maskable-512.png'];
 self.addEventListener('install', e => {

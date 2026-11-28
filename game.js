@@ -880,14 +880,14 @@ function drawKitchen(ctx, st, t) {
   st.cooks.forEach((c, i) => {
     const look = COOKS[i % COOKS.length];
     const job = st.cooking.find(jb => jb.cook === i);
-    const px = KITCHEN.x + 80 + (job ? job.stove : i) * 130, py = KITCHEN.y + 108;
+    const px = stoveX(job ? job.stove : i, st.stoves), py = KITCHEN.y + 108;
     const busy = !!job;
     drawChibi(ctx, px, py + (busy ? Math.sin(t * 10 + i) * 1.5 : Math.sin(t * 2 + i) * 1), 88, { ...look, blink: (t + i * 1.7) % 4 < 0.12 });
     if (busy) { ctx.strokeStyle = '#f0e2c8'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(px + 14, py - 40); ctx.lineTo(px + 12 + Math.sin(t * 12) * 3, KITCHEN.y + 132); ctx.stroke(); }
   });
   // البوتاجازات
   for (let i = 0; i < st.stoves; i++) {
-    const sx = KITCHEN.x + 80 + i * 130, sy = KITCHEN.y + 148;
+    const sx = stoveX(i, st.stoves), sy = KITCHEN.y + 148;
     const tier = st.stoveTier;
     ctx.fillStyle = ['#6a6a72', '#5a6a8a', '#4a5a7a'][tier]; rr(ctx, sx - 34, sy - 14, 68, 56, 6); ctx.fill();
     ctx.fillStyle = '#3a3a42'; ellipse(ctx, sx, sy + 2, 22, 12); ctx.fill();
@@ -1091,6 +1091,7 @@ function doorRoute(w, tx, ty) {
   if (Math.hypot(farP.x - w.x, farP.y - w.y) <= 12 || (w.y < COUNTER_Y) === tAbove) { w.doorStage = null; return null; }
   return farP;
 }
+const stoveX = (i, n) => KITCHEN.x + 86 + i * Math.min(130, 392 / Math.max(1, n - 1));
 const PHONE = { x: KITCHEN.x + 25, y: KITCHEN.y + 128 };
 function drawPhone(ctx, st, rt, t) {
   if (!st.up.phone) { rt._phoneRect = null; return; }
@@ -1196,7 +1197,7 @@ function startCook(st, rt, stoveIdx, dishId) {
   let cookIdx = 0; while (usedCooks.includes(cookIdx)) cookIdx++;
   st.hearts -= d.hearts; st.coins -= ccost;
   st.cooking.push({ dishId: d.id, t: 0, dur: d.cook * cookSpeedMul(st) / (st.chefLv || 1), stove: stoveIdx, cook: cookIdx });
-  pushMsg(rt, 'بدأ الطبخ: ' + d.name + ' (−' + money(ccost) + ')', KITCHEN.x + 80 + stoveIdx * 130, KITCHEN.y + 60, '#7ab648');
+  pushMsg(rt, 'بدأ الطبخ: ' + d.name + ' (−' + money(ccost) + ')', stoveX(stoveIdx, st.stoves), KITCHEN.y + 60, '#7ab648');
   return true;
 }
 function pushMsg(rt, txt, x, y, color) { rt.msgs.push({ txt, x, y, t: 0, color }); }
@@ -1397,7 +1398,7 @@ function updateGame(st, rt, dt) {
     if (w.task && w.task.deliv) {
       const d = w.task.deliv, ph = w.task.phase;
       if (ph === 'away') { d.away -= dt; if (d.away <= 0) { w.hidden = false; w.x = 46; w.y = 330; w.task.phase = 'back'; } continue; }
-      const target = ph === 'fetch' ? { x: SIDE.x + 90, y: SIDE.y + 40 } : ph === 'out' ? { x: 46, y: 330 } : { x: SIDE.x + 110, y: SIDE.y + 66 };
+      const target = ph === 'fetch' ? { x: SIDE.x + 70 + rt.waiters.indexOf(w) * 44, y: SIDE.y + 40 } : ph === 'out' ? { x: 46, y: 330 } : { x: SIDE.x + 110, y: SIDE.y + 66 };
       const goal = doorRoute(w, target.x, target.y) || target;
       const dx = goal.x - w.x, dy = goal.y - w.y, dist = Math.hypot(dx, dy), tdist = Math.hypot(target.x - w.x, target.y - w.y);
       const sp = 120 * (st.waiterLv || 1) * dt; w.moving = tdist > 6;
@@ -1411,7 +1412,7 @@ function updateGame(st, rt, dt) {
       continue;
     }
     if (!w.task) {
-      const wi = rt.waiters.indexOf(w); const home = { x: SIDE.x + 110 + wi * 44, y: SIDE.y + 66 };
+      const wi = rt.waiters.indexOf(w); const home = { x: SIDE.x + 80 + wi * 78, y: SIDE.y + 98 + (wi % 2) * 24 };
       const hg = doorRoute(w, home.x, home.y) || home; // لو فوق في الصالة ينزل من باب المطبخ
       const hdx = hg.x - w.x, hdy = hg.y - w.y, hdist = Math.hypot(hdx, hdy);
       if (hdist > 4) { const hsp = 90 * (st.waiterLv || 1) * dt; w.x += hdx / hdist * Math.min(hsp, hdist); w.y += hdy / hdist * Math.min(hsp, hdist); }
@@ -1426,7 +1427,7 @@ function updateGame(st, rt, dt) {
     } else {
       const cu = w.task.cust;
       const tb = tablesOn(st, cu.floor || 0).find(t2 => t2.id === cu.tbId);
-      target = w.task.phase === 'fetch' ? { x: SIDE.x + 90, y: SIDE.y + 40 } : (cu.floor === rt.floor ? { x: tb.x + 60, y: Math.max(tbVisY(rt, tb) + 10, 120) } : { x: W - 46, y: 300 });
+      target = w.task.phase === 'fetch' ? { x: SIDE.x + 70 + rt.waiters.indexOf(w) * 44, y: SIDE.y + 40 } : (cu.floor === rt.floor ? { x: tb.x + 60, y: Math.max(tbVisY(rt, tb) + 10, 120) } : { x: W - 46, y: 300 });
     }
     let goal = doorRoute(w, target.x, target.y) || target;
     const dx = goal.x - w.x, dy = goal.y - w.y, dist = Math.hypot(dx, dy);
@@ -2299,7 +2300,7 @@ function onTap(st, rt, x, y) {
   }
   // بوتاجاز: بدء الطبخ بالصنف المختار
   for (let i = 0; i < st.stoves; i++) {
-    const sx = KITCHEN.x + 80 + i * 130, sy = KITCHEN.y + 148;
+    const sx = stoveX(i, st.stoves), sy = KITCHEN.y + 148;
     if (x > sx - 38 && x < sx + 38 && y > sy - 18 && y < sy + 46) {
       const busyJob = st.cooking.find(c => c.stove === i); if (busyJob) { pushMsg(rt, 'شغال — بيطبخ ' + dishById(busyJob.dishId).name, sx, sy - 30, '#e8a040'); return; }
       rt.stovePick = i; rt.panel = 'food'; computeRegions(st, rt);
