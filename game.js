@@ -263,7 +263,7 @@ const EXTRAS = [
   { id: 'tahini', icon: '🫓', name: 'طحينة جنبه', price: 9 },
 ];
 const STORE = [
-  { id: 'plates', icon: '🍽', name: 'طقم أطباق ×٥', desc: '+٥ أطباق نضيفة (لحد ٥٠)' },
+  { id: 'plates', icon: '🍽', name: 'طقم أطباق ×٥', desc: '+٥ أطباق نضيفة (لحد ٢٠٠)' },
   { id: 'pot', icon: '🍲', name: 'حلة كبيرة', desc: 'الطبخ أسرع ٦٪ (لحد ٦ حلل)' },
   { id: 'feed', icon: '🌾', name: 'علف ×٥', desc: 'دوسي بيه على حيوان يخلّص أسرع' },
   { id: 'bait10', icon: '🪱', name: 'طُعم ×١٠', desc: 'للبحيرة، أرخص من الدوسة' },
@@ -281,7 +281,7 @@ function buyAnimal(st, rt, id) {
 function buyStore(st, rt, id) {
   if (id.startsWith('a:')) return buyAnimal(st, rt, id.slice(2));
   const price = storePrice(st, id);
-  if (id === 'plates' && st.platesMax >= 50) { pushMsg(rt, 'وصلتي لأقصى عدد أطباق (٥٠) ✓', W / 2, 200, '#5f8f3e'); return; }
+  if (id === 'plates' && st.platesMax >= 200) { pushMsg(rt, 'وصلتي لأقصى عدد أطباق (٢٠٠) ✓', W / 2, 200, '#5f8f3e'); return; }
   if (id === 'pot' && (st.up.pots || 0) >= 6) { pushMsg(rt, 'معاكي كل الحلل (٦) ✓', W / 2, 200, '#5f8f3e'); return; }
   if (st.coins < price) { pushMsg(rt, 'الفلوس مش كفاية — محتاجة ' + money(price), W / 2, 200, '#e06060'); return; }
   if (id === 'plates') { applyUpgrade(st, rt, 'plates'); return; }
@@ -1852,7 +1852,7 @@ const SHOP = [
   { tab: 'kitchen', id: 'stoveTier', name: 'بوتاجاز أحسن', desc: 'يطبخ أسرع ٢٥٪', max: 2, base: 160, mul: 2.2 },
   { tab: 'kitchen', id: 'oven', name: 'فرن', desc: 'يزود إنتاج كل دفعة +١', max: 1, base: 280, mul: 1 },
   { tab: 'kitchen', id: 'sideSlots', name: 'بوفيه أوسع', desc: 'يعرض أصناف أكتر', max: 2, base: 100, mul: 1.8 },
-  { tab: 'kitchen', id: 'plates', name: 'أطباق زيادة', desc: '+٥ أطباق نضيفة (لحد ٥٠ طبق)', max: 7, base: 80, mul: 1.6 },
+  { tab: 'kitchen', id: 'plates', name: 'أطباق زيادة', desc: '+٥ أطباق نضيفة (لحد ٢٠٠ طبق)', max: 37, base: 80, mul: 1.6 },
   { tab: 'hall', id: 'silver', name: 'أطباق وأدوات فضة ✨', desc: 'شكل فخم: البقشيش +٥٠٪ والحساب +١٠٪', max: 1, base: 3000, mul: 1 },
   { tab: 'hall', id: 'table', name: 'ترابيزة جديدة', desc: 'مربعة أو مستطيلة بـ ٣ كراسي — تحطّيها بنفسك', max: 7, base: 110, mul: 1.9 },
   { tab: 'hall', id: 'expandHall', name: 'توسيع الصالة', desc: 'صف جديد — مكان ٢ ترابيزة زيادة', max: 6, base: 600, mul: 1.6 },
@@ -2134,7 +2134,7 @@ function drawGardenPanel(ctx, st, rt, t) {
     return;
   }
   if (tab === 'store') {
-    txt(ctx, 'معاكي: أطباق ' + an(st.platesMax) + '/٥٠ • حلل ' + an(st.up.pots || 0) + '/٦ • علف ' + an(st.feed || 0) + ' • طُعم ' + an(st.lake.bait || 0), p.x + p.w / 2, p.y + 98, 13, '#6a5a4a');
+    txt(ctx, 'معاكي: أطباق ' + an(st.platesMax) + '/٢٠٠ • حلل ' + an(st.up.pots || 0) + '/٦ • علف ' + an(st.feed || 0) + ' • طُعم ' + an(st.lake.bait || 0), p.x + p.w / 2, p.y + 98, 13, '#6a5a4a');
     const card = (i, id, icon, name, desc, price, dis) => {
       const col = i % 3, row = Math.floor(i / 3), bx = p.x + 16 + col * 192, by = p.y + 114 + row * 100;
       ctx.fillStyle = dis ? '#e6e0d0' : '#f2ecdc'; rr(ctx, bx, by, 180, 92, 10); ctx.fill(); ctx.strokeStyle = '#c9b894'; ctx.lineWidth = 2; rr(ctx, bx, by, 180, 92, 10); ctx.stroke();
@@ -2142,7 +2142,7 @@ function drawGardenPanel(ctx, st, rt, t) {
       txt(ctx, price, bx + 90, by + 76, 14, dis ? '#8a7a5a' : '#c94f4f');
       rt._storeItems.push({ id, x: bx, y: by, w: 180, h: 92 });
     };
-    STORE.forEach((it, i) => { const pr = storePrice(st, it.id); const dis = (it.id === 'plates' && st.platesMax >= 50) || (it.id === 'pot' && (st.up.pots || 0) >= 6); card(i, it.id, it.icon, it.name, it.desc, dis ? 'خلصت ✓' : 'اشتري ' + money(pr), dis); });
+    STORE.forEach((it, i) => { const pr = storePrice(st, it.id); const dis = (it.id === 'plates' && st.platesMax >= 200) || (it.id === 'pot' && (st.up.pots || 0) >= 6); card(i, it.id, it.icon, it.name, it.desc, dis ? 'خلصت ✓' : 'اشتري ' + money(pr), dis); });
     txt(ctx, '🐄 بهايم — بتتحط في المزرعة', p.x + p.w - 20, p.y + 114 + 200 + 26, 16, '#4f6a2a', 'right');
     ANIMALS.forEach((a, i) => { const ok = shopLv(st) >= a.lvl; card(i + 6, 'a:' + a.id, ok ? a.icon : '🔒', a.name, a.prod + ' ' + a.pname + ' ' + money(a.sell), ok ? 'اشتري ' + money(a.price) : '🔒 مستوى ' + an(a.lvl), !ok); });
     return;
@@ -2895,7 +2895,7 @@ function mount(canvas, opts) {
   [1, 2, 3, 4].forEach(f => { if (floorOpen(st, f) && tablesOn(st, f).length) relayoutFloor(st, f); });
   if (!st.platesV3) {
     const nT = allTables(st).length;
-    const want = Math.min(70, 15 + (st.up.plates || 0) * 5 + Math.max(0, nT - 4) * 2);
+    const want = Math.min(200, 15 + (st.up.plates || 0) * 5 + Math.max(0, nT - 4) * 2);
     if (st.platesMax < want) { st.plates += want - st.platesMax; st.platesMax = want; }
     const onTb = allTables(st).reduce((a2, tb2) => a2 + (tb2.finished || 0), 0);
     const missing = st.platesMax - (st.plates + (st.dirty || 0) + onTb);
