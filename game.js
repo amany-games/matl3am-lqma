@@ -916,21 +916,25 @@ function drawOrderTickets(ctx, st, rt, t) {
   });
 }
 function drawSideboard(ctx, st, t) {
-  // ترابيزة بوفيه كبيرة واحدة عليها كل الأطباق
-  const tbx = SIDE.x + 18, tbw = SIDE.w - 36;
-  ctx.fillStyle = 'rgba(0,0,0,.16)'; ellipse(ctx, tbx + tbw / 2, SIDE.y + 196, tbw / 2 + 8, 10); ctx.fill();
-  ctx.fillStyle = '#6a4426';
-  [tbx + 16, tbx + tbw / 2 - 5, tbx + tbw - 26].forEach(lx => { ctx.fillRect(lx, SIDE.y + 84, 10, 110); ctx.fillRect(lx - 2, SIDE.y + 188, 14, 6); });
-  // الرف التحتياني للصف التاني من الأطباق
-  ctx.fillStyle = '#8a5a34'; rr(ctx, tbx + 6, SIDE.y + 128, tbw - 12, 12, 4); ctx.fill();
-  ctx.fillStyle = '#b8834f'; rr(ctx, tbx + 6, SIDE.y + 126, tbw - 12, 5, 3); ctx.fill();
-  // سطح الترابيزة الرئيسي بمفرش
-  ctx.fillStyle = '#7a4e2c'; rr(ctx, tbx, SIDE.y + 70, tbw, 18, 6); ctx.fill();
-  ctx.fillStyle = '#e8d8b8'; rr(ctx, tbx - 6, SIDE.y + 62, tbw + 12, 14, 7); ctx.fill();
-  ctx.fillStyle = 'rgba(255,255,255,.3)'; rr(ctx, tbx - 6, SIDE.y + 62, tbw + 12, 5, 3); ctx.fill();
-  // أطراف المفرش النازلة
-  ctx.fillStyle = '#d8c4a0';
-  for (let fi = 0; fi < 12; fi++) { rr(ctx, tbx - 4 + fi * ((tbw + 8) / 12) + 1, SIDE.y + 74, (tbw + 8) / 12 - 2, 9, 2); ctx.fill(); }
+  // ترابيزة بوفيه كبيرة بعمق واضح: قوايم + سطح مائل + حرف أمامي
+  const tbx = SIDE.x + 10, tbw = SIDE.w - 20;
+  ctx.fillStyle = 'rgba(0,0,0,.18)'; ellipse(ctx, tbx + tbw / 2, SIDE.y + 202, tbw / 2 + 4, 13); ctx.fill();
+  ctx.fillStyle = '#5e3c22';
+  [tbx + 30, tbx + tbw - 44, tbx + tbw / 2 - 34, tbx + tbw / 2 + 20].forEach(lx => { rr(ctx, lx, SIDE.y + 140, 15, 56, 3); ctx.fill(); rr(ctx, lx - 3, SIDE.y + 190, 21, 8, 3); ctx.fill(); });
+  // سطح الترابيزة (منظور: ضيق ورا، واسع قدام)
+  ctx.fillStyle = '#8a5a34';
+  ctx.beginPath(); ctx.moveTo(tbx, SIDE.y + 134); ctx.lineTo(tbx + 34, SIDE.y + 72); ctx.lineTo(tbx + tbw - 34, SIDE.y + 72); ctx.lineTo(tbx + tbw, SIDE.y + 134); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#efe0c0';
+  ctx.beginPath(); ctx.moveTo(tbx + 8, SIDE.y + 127); ctx.lineTo(tbx + 38, SIDE.y + 79); ctx.lineTo(tbx + tbw - 38, SIDE.y + 79); ctx.lineTo(tbx + tbw - 8, SIDE.y + 127); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = 'rgba(255,255,255,.28)';
+  ctx.beginPath(); ctx.moveTo(tbx + 38, SIDE.y + 79); ctx.lineTo(tbx + tbw / 2, SIDE.y + 79); ctx.lineTo(tbx + tbw / 2 - 24, SIDE.y + 127); ctx.lineTo(tbx + 8, SIDE.y + 127); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = 'rgba(90,58,30,.35)'; ctx.lineWidth = 1.5;
+  ctx.beginPath(); ctx.moveTo(tbx + 38, SIDE.y + 79); ctx.lineTo(tbx + tbw - 38, SIDE.y + 79); ctx.stroke();
+  // الحرف الأمامي السميك + أهداب المفرش
+  ctx.fillStyle = '#6e4426'; rr(ctx, tbx - 4, SIDE.y + 132, tbw + 8, 15, 4); ctx.fill();
+  ctx.fillStyle = '#8a5a34'; rr(ctx, tbx - 4, SIDE.y + 132, tbw + 8, 6, 3); ctx.fill();
+  ctx.fillStyle = '#e2cfa6';
+  for (let fi = 0; fi < 14; fi++) { const fw = (tbw + 8) / 14; rr(ctx, tbx - 4 + fi * fw + 1, SIDE.y + 136, fw - 2, 12 + (fi % 2) * 3, 2); ctx.fill(); }
   txt(ctx, 'البوفيه — دوسي على طبق عشان تطبخيه تاني 🍳', SIDE.x + SIDE.w / 2, SIDE.y + 12, 14, '#4a3a28');
   const entries = Object.keys(st.stock).filter(id => st.stock[id] > 0);
   entries.slice(0, st.sideSlots).forEach((id, i) => {
