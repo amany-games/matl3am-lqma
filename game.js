@@ -630,11 +630,11 @@ function drawDishArt(ctx, art, x, y, s) {
 }
 
 // ---------- أبعاد الشاشة ----------
-const W = 640, H = 1200;
+const W = 640, H = 1248;
 const HALL = { x: 12, y: 66, w: 616, h: 634 };
-const KITCHEN = { x: 12, y: 712, w: 616, h: 192 };
-const SIDE = { x: 12, y: 912, w: 616, h: 196 };
-const NAVY = 1116; // بداية شريط التنقل
+const KITCHEN = { x: 12, y: 712, w: 616, h: 240 };
+const SIDE = { x: 12, y: 960, w: 616, h: 196 };
+const NAVY = 1164; // بداية شريط التنقل
 const NAV = [
   { id: 'food', name: 'الأكل', icon: '🍽' },
   { id: 'kitchen', name: 'المطبخ', icon: '🍳' },
@@ -908,15 +908,20 @@ function drawKitchen(ctx, st, t) {
     if (st.selDish && !job) { ctx.strokeStyle = 'rgba(255,220,100,.9)'; ctx.lineWidth = 3; rr(ctx, sx - 38, sy - 18, 76, 64, 8); ctx.stroke(); }
   }
   // فرن (لو اتحدث)
+  // كاونتر تحضير قدام البوتاجازات (المطبخ أكبر)
+  { const cx0 = KITCHEN.x + 76, cw0 = KITCHEN.w - 190;
+    ctx.fillStyle = 'rgba(0,0,0,.14)'; ellipse(ctx, cx0 + cw0 / 2, KITCHEN.y + 232, cw0 / 2, 6); ctx.fill();
+    ctx.fillStyle = '#a87548'; rr(ctx, cx0, KITCHEN.y + 204, cw0, 24, 8); ctx.fill(); ctx.fillStyle = '#c99a68'; rr(ctx, cx0, KITCHEN.y + 200, cw0, 10, 5); ctx.fill();
+    [0.12, 0.34, 0.58, 0.82].forEach((f, i) => { const bx2 = cx0 + cw0 * f; ctx.fillStyle = ['#e8dcc0', '#7a9a5a', '#d9a040', '#c9503c'][i]; ellipse(ctx, bx2, KITCHEN.y + 196, 15, 8); ctx.fill(); ctx.fillStyle = 'rgba(255,255,255,.5)'; ellipse(ctx, bx2 - 4, KITCHEN.y + 194, 4, 2); ctx.fill(); }); }
   // ترابيزة جانبية يمين عليها الفرن
-  { const tx = KITCHEN.x + KITCHEN.w - 96, ty = KITCHEN.y + 112, tw = 90;
+  { const tx = KITCHEN.x + KITCHEN.w - 96, ty = KITCHEN.y + 130, tw = 90;
     ctx.fillStyle = 'rgba(0,0,0,.18)'; ellipse(ctx, tx + tw / 2, ty + 74, tw / 2 + 4, 8); ctx.fill();
     ctx.fillStyle = '#6a4426'; ctx.fillRect(tx + 6, ty + 28, 8, 46); ctx.fillRect(tx + tw - 14, ty + 28, 8, 46);
     ctx.fillStyle = '#a87548'; rr(ctx, tx, ty + 18, tw, 14, 5); ctx.fill(); ctx.fillStyle = '#c99a68'; rr(ctx, tx, ty + 14, tw, 8, 4); ctx.fill();
     if (st.oven) { ctx.fillStyle = '#8a5a3a'; rr(ctx, tx + 12, ty - 32, tw - 24, 50, 6); ctx.fill(); ctx.fillStyle = '#3a2a20'; rr(ctx, tx + 19, ty - 24, tw - 38, 28, 4); ctx.fill(); const og = 0.5 + Math.sin(t * 3) * 0.1; ctx.fillStyle = 'rgba(255,160,60,' + og + ')'; rr(ctx, tx + 23, ty - 20, tw - 46, 20, 3); ctx.fill(); ctx.fillStyle = '#c9a04a'; ellipse(ctx, tx + 24, ty + 10, 3, 3); ctx.fill(); ellipse(ctx, tx + tw - 24, ty + 10, 3, 3); ctx.fill(); }
     else { ctx.fillStyle = 'rgba(255,255,255,.5)'; txt(ctx, 'فرن', tx + tw / 2, ty - 6, 12, 'rgba(255,255,255,.55)'); } }
   // ترابيزة جانبية شمال عليها التلفون (قدام ترابيزة الفرن)
-  { const tx = KITCHEN.x + 2, ty = KITCHEN.y + 130, tw = 58;
+  { const tx = KITCHEN.x + 2, ty = KITCHEN.y + 146, tw = 58;
     ctx.fillStyle = 'rgba(0,0,0,.18)'; ellipse(ctx, tx + tw / 2, ty + 56, tw / 2 + 2, 7); ctx.fill();
     ctx.fillStyle = '#6a4426'; ctx.fillRect(tx + 6, ty + 14, 6, 42); ctx.fillRect(tx + tw - 12, ty + 14, 6, 42);
     ctx.fillStyle = '#a87548'; rr(ctx, tx, ty + 4, tw, 12, 5); ctx.fill(); ctx.fillStyle = '#c99a68'; rr(ctx, tx, ty, tw, 8, 4); ctx.fill(); }
@@ -1092,7 +1097,7 @@ function doorRoute(w, tx, ty) {
   return farP;
 }
 const stoveX = (i, n) => KITCHEN.x + 92 + i * Math.min(130, 386 / Math.max(1, n - 1));
-const PHONE = { x: KITCHEN.x + 31, y: KITCHEN.y + 122 };
+const PHONE = { x: KITCHEN.x + 31, y: KITCHEN.y + 138 };
 function drawPhone(ctx, st, rt, t) {
   if (!st.up.phone) { rt._phoneRect = null; return; }
   const ring = rt.phoneCall, sh = ring ? Math.sin(t * 28) * 3 : 0;
