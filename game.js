@@ -243,12 +243,12 @@ const RODS = [
 ];
 const BAIT = 10;
 const FLOORS = {
-  1: { name: '✨ الدور التاني VIP', mult: 2, wall: '#7c5258', wall2: '#624046', floor: '#b4939a', floor2: '#9c7c84', cloth: '#6e3a50', up: 'vipHall' },
-  2: { name: '✨ الدور التالت VIP', mult: 2.5, wall: '#54628a', wall2: '#424e70', floor: '#b2bacd', floor2: '#98a2b8', cloth: '#4a5488', up: 'vip2' },
-  3: { name: '👑 الدور الرابع VIP', mult: 3, wall: '#3e6852', wall2: '#305442', floor: '#ccd6b2', floor2: '#b6c29c', cloth: '#cfa64e', up: 'vip3' },
-  5: { name: '🚪 دور الغرف الخاصة', mult: 3.5, wall: '#544a5c', wall2: '#403a4a', floor: '#c0ae92', floor2: '#aa987c', cloth: '#8a3040', up: 'rooms', rooms: true },
-  4: { name: '🎭 دور المسرح', mult: 2.5, wall: '#6a1e2e', wall2: '#521624', floor: '#8a5a40', floor2: '#774a34', cloth: '#2a2a3a', up: 'theater', theater: true },
-  6: { name: '🍳 دور المطبخ', mult: 1, wall: '#8a7154', wall2: '#6e5a40', floor: '#d6ba8e', floor2: '#bc9c72', cloth: '#7a5232' },
+  1: { name: '✨ الدور التاني VIP', mult: 2, wall: '#e8c2ca', wall2: '#d6acb6', floor: '#f8eef0', floor2: '#ead6da', cloth: '#e08a9c', up: 'vipHall' },
+  2: { name: '✨ الدور التالت VIP', mult: 2.5, wall: '#c2d2ea', wall2: '#aabede', floor: '#eef2fa', floor2: '#dae0f0', cloth: '#8a9ed4', up: 'vip2' },
+  3: { name: '👑 الدور الرابع VIP', mult: 3, wall: '#cfe4d4', wall2: '#b6d6bc', floor: '#f4f8ec', floor2: '#e0ead2', cloth: '#e6bd62', up: 'vip3' },
+  5: { name: '🚪 دور الغرف الخاصة', mult: 3.5, wall: '#dcc9d4', wall2: '#c8b2bf', floor: '#f4ecdf', floor2: '#e4d8c5', cloth: '#d98a96', up: 'rooms', rooms: true },
+  4: { name: '🎭 دور المسرح', mult: 2.5, wall: '#dda6ae', wall2: '#ca8e98', floor: '#f2e4d8', floor2: '#e2cfba', cloth: '#948ab2', up: 'theater', theater: true },
+  6: { name: '🍳 الدور الأرضي • المطبخ', mult: 1, wall: '#e6d6b8', wall2: '#d4c19e', floor: '#f4ead2', floor2: '#e2d4b4', cloth: '#c98d5a' },
 };
 const floorOpen = (st, f) => f === 0 || (f === 1 ? !!st.vipHall : !!(st.up && st.up[FLOORS[f].up]));
 const tablesOn = (st, f) => f === 0 ? st.tables : f === 1 ? (st.tables2 || []) : ((st.fl && st.fl[f]) || []);
@@ -738,12 +738,12 @@ function drawHall(ctx, st, rt, t) {
     txt(ctx, '♫', W / 2 - 70 - Math.sin(t * 3) * 10, HALL.y + 40 - (t * 17 % 16), 18, '#ffd0e0');
   }
   // لافتة الدور
-  if (openFloors(st).length > 1) { ctx.fillStyle = vip ? '#c9a04a' : 'rgba(90,58,30,.55)'; rr(ctx, W / 2 - 90, HALL.y + 6, 180, 26, 13); ctx.fill(); txt(ctx, vip ? FL.name : 'الدور الأرضي', W / 2, HALL.y + 20, 14, vip ? '#3a2a1e' : '#f0e2c8'); }
+  if (openFloors(st).length > 1) { ctx.fillStyle = vip ? '#c9a04a' : 'rgba(90,58,30,.55)'; rr(ctx, W / 2 - 90, HALL.y + 6, 180, 26, 13); ctx.fill(); txt(ctx, vip ? FL.name : '🍽 الدور الأول • الصالة', W / 2, HALL.y + 20, 14, vip ? '#3a2a1e' : '#f0e2c8'); }
   // الأرضية + الترابيزات (بتسكرول في الدور الأرضي)
   ctx.save();
-  ctx.beginPath(); ctx.rect(HALL.x, HALL.y + 80, HALL.w, HALL.h - 80); ctx.clip();
+  ctx.beginPath(); ctx.rect(HALL.x, HALL.y + 80, HALL.w, vip ? (NAVY - HALL.y - 80) : HALL.h - 80); ctx.clip();
   ctx.translate(0, -scroll);
-  const contentH = HALL.h - 80 + hallMaxScroll(st) + 60;
+  const contentH = vip ? (NAVY - HALL.y - 80 + 40) : HALL.h - 80 + hallMaxScroll(st) + 60;
   ctx.fillStyle = floorC; ctx.fillRect(HALL.x, HALL.y + 80, HALL.w, contentH);
   ctx.strokeStyle = floorC2; ctx.lineWidth = 1;
   for (let py = HALL.y + 80, row = 0; py < HALL.y + 80 + contentH; py += 26, row++) {
@@ -767,14 +767,14 @@ function drawHall(ctx, st, rt, t) {
   if (rt.floor === 5) drawRooms(ctx, t, tablesOn(st, 5).length);
   floorTables(st, rt).forEach(tb => drawTable(ctx, tb, clothC, t, st.shape));
   ctx.restore();
-  // امتداد أرضية الصالة لتحت — المطبخ بقى في دور لوحده
-  { const ey0 = HALL.y + HALL.h, eh = NAVY - ey0;
+  // امتداد أرضية الصالة لتحت — المطبخ بقى في دور لوحده (في أدوار الـ VIP الأرضية ممدودة أصلاً جوه الكليب)
+  if (!vip) { const ey0 = HALL.y + HALL.h, eh = NAVY - ey0;
     ctx.fillStyle = floorC; ctx.fillRect(HALL.x, ey0, HALL.w, eh);
     ctx.strokeStyle = floorC2; ctx.lineWidth = 1;
     for (let py = ey0, row = 0; py < ey0 + eh; py += 26, row++) { ctx.beginPath(); ctx.moveTo(HALL.x, py); ctx.lineTo(HALL.x + HALL.w, py); ctx.stroke();
       for (let sx2 = HALL.x + (row % 2) * 62 + 30; sx2 < HALL.x + HALL.w; sx2 += 124) { ctx.beginPath(); ctx.moveTo(sx2, py); ctx.lineTo(sx2, py + 26); ctx.stroke(); } } }
   // باب المدخل ثابت + لافتة المطعم المعلقة فوقه (فوق الأرضية عشان متتغطيش)
-  ctx.fillStyle = vip ? '#4a3a52' : '#8a5f3a'; rr(ctx, 16, 268, 54, 108, 4); ctx.fill(); ctx.fillStyle = vip ? '#5e4a68' : '#a87548'; rr(ctx, 22, 274, 42, 96, 3); ctx.fill(); ctx.fillStyle = '#d8c9a0'; ellipse(ctx, 54, 324, 4, 4); ctx.fill();
+  ctx.fillStyle = vip ? '#b08a5e' : '#8a5f3a'; rr(ctx, 16, 268, 54, 108, 4); ctx.fill(); ctx.fillStyle = vip ? '#c4a276' : '#a87548'; rr(ctx, 22, 274, 42, 96, 3); ctx.fill(); ctx.fillStyle = '#d8c9a0'; ellipse(ctx, 54, 324, 4, 4); ctx.fill();
   const nameW = Math.min(210, Math.max(140, String(st.name).length * 11 + 30));
   ctx.fillStyle = '#6a4a2e'; rr(ctx, 14, 226, nameW, 36, 8); ctx.fill();
   ctx.strokeStyle = '#4a3018'; ctx.lineWidth = 3; rr(ctx, 14, 226, nameW, 36, 8); ctx.stroke();
@@ -792,7 +792,7 @@ function drawHall(ctx, st, rt, t) {
   // التنقل بين الأدوار بالسحب فوق/تحت — من غير أزرار
   rt._stairsUp = null; rt._stairsDown = null;
   { const fl = openFloors(st), ix = fl.indexOf(rt.floor);
-    const nm2 = f2 => f2 === KF ? 'المطبخ 🍳' : f2 === 0 ? 'الأرضي' : f2 === 4 ? 'المسرح' : f2 === 5 ? 'الغرف' : 'VIP ' + an(f2);
+    const nm2 = f2 => f2 === KF ? 'الأرضي 🍳' : f2 === 0 ? 'الأول' : f2 === 4 ? 'المسرح' : f2 === 5 ? 'الغرف' : 'VIP ' + an(f2);
     ctx.fillStyle = 'rgba(28,24,20,.5)'; rr(ctx, W / 2 - 120, HALL.y + 38, 240, 20, 10); ctx.fill();
     txt(ctx, (ix > 0 ? '⇩ ' + nm2(fl[ix - 1]) + '  •  ' : '') + 'اسحبي للتنقل' + (ix < fl.length - 1 ? '  •  ⇧ ' + nm2(fl[ix + 1]) : ''), W / 2, HALL.y + 49, 11, '#f0e2c8'); }
   // بانر وضع الحطّ
@@ -1026,8 +1026,8 @@ function drawElevator(ctx, rt, t) {
   const open = rt.elevAct && rt.elevAct.floor === rt.floor ? clamp(rt.elevAct.t, 0, 1) : 0;
   const { x, y, w, h } = ELEV;
   ctx.fillStyle = 'rgba(60,40,20,.18)'; ellipse(ctx, x + w / 2, y + h + 8, w / 2 + 8, 7); ctx.fill();
-  ctx.fillStyle = '#5a4a3a'; rr(ctx, x - 6, y - 14, w + 12, h + 20, 6); ctx.fill();
-  ctx.fillStyle = '#2e2620'; rr(ctx, x, y, w, h, 4); ctx.fill();
+  ctx.fillStyle = '#a88a6a'; rr(ctx, x - 6, y - 14, w + 12, h + 20, 6); ctx.fill();
+  ctx.fillStyle = '#6e5c48'; rr(ctx, x, y, w, h, 4); ctx.fill();
   if (open > 0.05) { ctx.fillStyle = 'rgba(255,228,150,.3)'; ctx.fillRect(x + 3, y + 3, w - 6, h - 6); }
   const dw = (w / 2) * (1 - open);
   const g2 = ctx.createLinearGradient(0, y, 0, y + h); g2.addColorStop(0, '#c8b890'); g2.addColorStop(1, '#9a8a68');
@@ -1035,7 +1035,7 @@ function drawElevator(ctx, rt, t) {
   ctx.fillRect(x, y, Math.max(0, dw), h); ctx.fillRect(x + w - Math.max(0, dw), y, Math.max(0, dw), h);
   ctx.strokeStyle = '#4a3a28'; ctx.lineWidth = 2; rr(ctx, x, y, w, h, 3); ctx.stroke();
   if (dw > 2) { ctx.beginPath(); ctx.moveTo(x + w / 2, y + 2); ctx.lineTo(x + w / 2, y + h - 2); ctx.stroke(); }
-  ctx.fillStyle = '#3a2e22'; rr(ctx, x - 2, y - 38, w + 4, 24, 7); ctx.fill();
+  ctx.fillStyle = '#8a7154'; rr(ctx, x - 2, y - 38, w + 4, 24, 7); ctx.fill();
   txt(ctx, 'أسانسير ⬍', x + w / 2, y - 25, 12, '#ffe898');
 }
 function drawWashZone(ctx, st, rt, t) {
@@ -1098,7 +1098,7 @@ function drawKitchenFloor(ctx, st, rt, t) {
   ctx.fillStyle = '#c9a04a'; rr(ctx, W / 2 - 100, HALL.y + 6, 200, 28, 14); ctx.fill();
   txt(ctx, FL.name, W / 2, HALL.y + 21, 15, '#3a2a1e');
   { const fl = openFloors(st), ix = fl.indexOf(rt.floor);
-    const nm2 = f2 => f2 === KF ? 'المطبخ 🍳' : f2 === 0 ? 'الأرضي' : f2 === 4 ? 'المسرح' : f2 === 5 ? 'الغرف' : 'VIP ' + an(f2);
+    const nm2 = f2 => f2 === KF ? 'الأرضي 🍳' : f2 === 0 ? 'الأول' : f2 === 4 ? 'المسرح' : f2 === 5 ? 'الغرف' : 'VIP ' + an(f2);
     ctx.fillStyle = 'rgba(28,24,20,.35)'; rr(ctx, W / 2 - 120, HALL.y + 38, 240, 20, 10); ctx.fill();
     txt(ctx, (ix > 0 ? '⇩ ' + nm2(fl[ix - 1]) + '  •  ' : '') + 'اسحبي للتنقل' + (ix < fl.length - 1 ? '  •  ⇧ ' + nm2(fl[ix + 1]) : ''), W / 2, HALL.y + 49, 11, '#f0e2c8'); }
   txt(ctx, 'منطقة الطبخ 🍳', KITCHEN.x + KITCHEN.w - 16, KITCHEN.y - 10, 12, 'rgba(60,40,20,.75)', 'right');
@@ -1237,7 +1237,7 @@ function newRuntime() {
     bills: [],     // فواتير مفتوحة بتتعرض
     msgs: [],      // {txt,x,y,t,color}
     nextCust: 4,
-    hallScroll: 0, placeMode: null, floor: 0,
+    hallScroll: 0, placeMode: null, floor: KF,
     girl: { x: 130, y: 470, tx: 130, ty: 470, wait: 3 },
     chatter: { t: 7, active: null, next: null },
     panel: null, foodCat: 'all', selDish: null,
@@ -1353,7 +1353,7 @@ function drawStaffDoor(ctx, t, rt) {
   ctx.restore();
 }
 const ROOM_POS = (i, n) => { n = n || 4; const rows = Math.ceil(n / 2), col = i % 2, row = Math.floor(i / 2), rh = rows <= 2 ? 252 : 164, pitch = rows <= 2 ? 272 : 180, rx = 12 + col * 314, ry = (rows <= 2 ? 150 : 142) + row * pitch; return { rx, ry, rw: 302, rh, cx: rx + 151, ty: ry + (rows <= 2 ? 150 : 104) }; };
-const floorPos = (f, slot, n) => { if (f === 5) { const r0 = ROOM_POS(slot, n); return { x: r0.cx, y: r0.ty }; } const rows = Math.ceil(n / 2), row = Math.floor(slot / 2), x = 158 + (slot % 2) * 324; return { x, y: rows <= 2 ? 250 + 185 * row : rows === 3 ? 200 + 170 * row : 190 + 145 * row }; };
+const floorPos = (f, slot, n) => { if (f === 5) { const r0 = ROOM_POS(slot, n); return { x: r0.cx, y: r0.ty }; } const rows = Math.ceil(n / 2), row = Math.floor(slot / 2), x = 158 + (slot % 2) * 324; const sp = rows <= 1 ? 0 : Math.min(185, 800 / (rows - 1)); return { x, y: 230 + sp * row }; };
 function relayoutFloor(st, f) { const L = tablesOn(st, f); L.forEach((tb, i) => { const q = floorPos(f, i, L.length); tb.x = q.x; tb.y = q.y; }); }
 function mkTable(slot, big, floor) { const f = floor || (big ? 1 : 0); const pos = f === 5 ? { x: ROOM_POS(slot).cx, y: ROOM_POS(slot).ty } : big ? tablePos2(slot) : tablePos(slot); return { id: f === 0 ? 'tb' + slot : f === 1 ? 'vb' + slot : 'f' + f + 't' + slot, slot, ...pos, big: !!big, floor: f, square: !big && slot % 2 === 1, coins: 0, tip: 0, thanks: 0, angry: 0, finished: 0 }; }
 function custLook() { return { ...pick(CUSTOMER_LOOKS) }; }
@@ -2570,11 +2570,11 @@ function onTap(st, rt, x, y) {
         const f = rt.floor;
         if (!f || f === KF) { pushMsg(rt, 'اطلعي الدور اللي عايزة تزودي فيه ترابيزة الأول', W / 2, 300, '#e06060'); return; }
         const L = tablesOn(st, f);
-        if (L.length >= 8 || (f === 5 && L.length >= 6)) { pushMsg(rt, 'الدور ده مليان ترابيزات', W / 2, 300, '#e06060'); return; }
+        if (L.length >= 12 || (f === 5 && L.length >= 6)) { pushMsg(rt, 'الدور ده مليان ترابيزات', W / 2, 300, '#e06060'); return; }
         const cost = shopCost(st, 'ftable');
         if (st.coins < cost) { pushMsg(rt, 'الفلوس مش كفاية', W / 2, 300, '#e06060'); return; }
         st.coins -= cost; st.up.ftable = (st.up.ftable || 0) + 1;
-        if (f === 1) { st.tables2 = st.tables2 || []; st.tables2.push(mkTable(st.tables2.length, true)); }
+        if (f === 1) { st.tables2 = st.tables2 || []; st.tables2.push(mkTable(st.tables2.length, true)); st.platesMax += 2; st.plates += 2; }
         else { st.fl[f].push(mkTable(st.fl[f].length, true, f)); }
         relayoutFloor(st, f);
         pushMsg(rt, 'ترابيزة جديدة اتضافت في الدور ✓', W / 2, 300, '#7ab648'); save(st); return;
@@ -2777,7 +2777,7 @@ function onTap(st, rt, x, y) {
   if (rt.floor === KF) {
     const sy3 = sinkRowY(), sx0 = sinkPosX(st, 0), sx1 = sinkPosX(st, (st.sinks || 1) - 1) + 48;
     if (x > sx0 - 46 && x < sx1 + 46 && y > sy3 - 56 && y < sy3 + 100) {
-      if (st.dirty > 0) { const n = Math.min((st.sinks || 1) + 2 * (st.dishwasher || 0), st.dirty); st.dirty -= n; st.plates += n; pushMsg(rt, n > 1 ? 'اتغسل ' + an(n) + ' أطباق ✓' : 'اتغسل طبق ✓', W / 2, sy3 - 30, '#7ab648'); }
+      if (st.dirty > 0) { const n = Math.min((st.sinks || 1) * 3 + 2 * (st.dishwasher || 0), st.dirty); st.dirty -= n; st.plates += n; pushMsg(rt, n > 1 ? 'اتغسل ' + an(n) + ' أطباق ✓' : 'اتغسل طبق ✓', W / 2, sy3 - 30, '#7ab648'); }
       return;
     }
   }
@@ -2884,6 +2884,16 @@ function mount(canvas, opts) {
   if (st.vipHall && !Array.isArray(st.tables2)) st.tables2 = [0, 1, 2, 3].map(i => mkTable(i, true));
   (st.tables2 || []).forEach(tb => { tb.floor = 1; });
   st.fl = st.fl || {}; [2, 3, 4, 5].forEach(f => { if (floorOpen(st, f) && !Array.isArray(st.fl[f])) st.fl[f] = [0, 1, 2, 3].map(i => mkTable(i, true, f)); });
+  [1, 2, 3, 4].forEach(f => { if (floorOpen(st, f) && tablesOn(st, f).length) relayoutFloor(st, f); });
+  if (!st.platesV3) {
+    const nT = allTables(st).length;
+    const want = Math.min(70, 15 + (st.up.plates || 0) * 5 + Math.max(0, nT - 4) * 2);
+    if (st.platesMax < want) { st.plates += want - st.platesMax; st.platesMax = want; }
+    const onTb = allTables(st).reduce((a2, tb2) => a2 + (tb2.finished || 0), 0);
+    const missing = st.platesMax - (st.plates + (st.dirty || 0) + onTb);
+    if (missing > 0) st.plates += missing;
+    st.platesV3 = true;
+  }
   st.feed = st.feed || 0; st.lake.bait = st.lake.bait || 0;
   st.cooks = Array.from({ length: st.cooksN }, (_, i) => ({ i }));
   const rt = newRuntime();
@@ -2953,7 +2963,7 @@ function mount(canvas, opts) {
     if (!rt.floor && gy > HALL.y && gy < HALL.y + HALL.h && hallMaxScroll(st) > 0) { e.preventDefault(); rt.hallScroll = clamp(rt.hallScroll + e.deltaY * 0.6, 0, hallMaxScroll(st)); }
   }, { passive: false });
   window.__allCrops = () => CROPS.map(c => c.id);
-  window.__rest = { st, rt, whHave, whAdd, startCook, tap: (x, y) => onTap(st, rt, x, y), tick: s => { updateGame(st, rt, s); }, draw: () => draw(ctx, st, rt, performance.now() / 1000), scroll: v => { rt.hallScroll = v; }, apply: id => applyUpgrade(st, rt, id) };
+  window.__rest = { st, rt, whHave, whAdd, startCook, tap: (x, y) => onTap(st, rt, x, y), tick: s => { updateGame(st, rt, s); }, draw: () => draw(ctx, st, rt, performance.now() / 1000), scroll: v => { rt.hallScroll = v; }, apply: id => applyUpgrade(st, rt, id), mkTable, relayoutFloor };
   return () => { cancelAnimationFrame(raf); window.removeEventListener('resize', fit); };
 }
 return { mount, DISHES, W, H };
