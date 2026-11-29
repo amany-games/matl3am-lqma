@@ -1,4 +1,4 @@
-// مطعم أماني v2 — لعبة مطعم بأسلوب أنمي تشيبي (رسم أصلي بالكامل)
+// Moon Moon v2 — لعبة مطعم بأسلوب أنمي تشيبي (رسم أصلي بالكامل)
 // كل الرسم بالـ canvas: شخصيات أنمي، مطبخ، صالة، طبخ بالدفعات، مخزون
 const GAME = (() => {
 'use strict';
@@ -1631,7 +1631,7 @@ function updateGame(st, rt, dt) {
     rt.delivs = rt.delivs || [];
     if (rt.phoneCall && !rt.callView) { rt.phoneCall.t -= dt; if (rt.phoneCall.t <= 0) { pushMsg(rt, 'فاتك مكالمة دليفري! 📞', PHONE.x - 30, PHONE.y - 60, '#e06060'); rt.phoneCall = null; rt.phoneT = 20 + Math.random() * 20; } }
     else { rt.phoneT = (rt.phoneT == null ? 12 : rt.phoneT) - dt; if (rt.phoneT <= 0 && !rt.phoneCall && rt.delivs.filter(d => d.state !== 'done').length < 3) { const u = DISHES.filter(d => st.unlocked[d.id]); const n = 1 + (Math.random() < 0.5 ? 1 : 0) + (Math.random() < 0.2 ? 1 : 0); const its = Array.from({ length: n }, () => pick(u).id); const nm = its.map(id => dishById(id).name).join(' و');
-      const LINES = ['السلام عليكم، ممكن ' + nm + ' توصيل؟', 'ألو؟ عايز ' + nm + ' بسرعة لو سمحتي!', 'مساء الخير، عاوز أطلب ' + nm + ' للبيت.', 'يا مطعم أماني، ابعتي ' + nm + ' لو سمحتي 🙏', 'ألو، عندكم ' + nm + '؟ عايزهم دليفري.'];
+      const LINES = ['السلام عليكم، ممكن ' + nm + ' توصيل؟', 'ألو؟ عايز ' + nm + ' بسرعة لو سمحتي!', 'مساء الخير، عاوز أطلب ' + nm + ' للبيت.', 'يا Moon Moon، ابعتي ' + nm + ' لو سمحتي 🙏', 'ألو، عندكم ' + nm + '؟ عايزهم دليفري.'];
       rt.phoneCall = { items: its, t: 28, look: custLook(), line: pick(LINES) }; } }
 
   }
@@ -2293,13 +2293,29 @@ function drawStorePanel(ctx, st, rt) {
     ctx.fillStyle = have < 3 ? '#f6dcd2' : '#efe6d0'; rr(ctx, p.x + 20, y, p.w - 40, 56, 10); ctx.fill();
     txt(ctx, G.icon + ' ' + G.name, p.x + p.w - 36, y + 20, 16, '#4a3a2a', 'right'); txt(ctx, 'معاكي ' + an(have) + (have < 3 ? ' — قربت تخلص!' : ''), p.x + p.w - 36, y + 42, 14, have < 3 ? '#c94f4f' : '#6a5a4a', 'right');
     const b = { buy: g, x: p.x + 34, y: y + 10, w: 190, h: 36 }; ctx.fillStyle = '#5f8f3e'; rr(ctx, b.x, b.y, b.w, b.h, 8); ctx.fill(); txt(ctx, 'اشتري ١٠ بـ ' + money(G.price * 10), b.x + b.w / 2, b.y + 19, 14, '#fff'); rt._whBtns.push(b); y += 62; });
-  y += 6; txt(ctx, 'من المزرعة والبحيرة (تقدري تبيعي منها بفلوس):', p.x + p.w - 24, y + 8, 15, '#5a3a1e', 'right'); y += 26;
-  const ks = Object.keys(st.wh.items).filter(k => k[0] !== 'g'); 
+  y += 6; txt(ctx, 'من المزرعة والبحيرة (تقدري تبيعي منها بفلوس):', p.x + p.w - 24, y + 8, 15, '#5a3a1e', 'right');
+  const ks = Object.keys(st.wh.items).filter(k => k[0] !== 'g');
+  const allVal = ks.reduce((a, k) => a + st.wh.items[k] * whItemInfo(k).val, 0), allN = ks.reduce((a, k) => a + st.wh.items[k], 0);
+  if (ks.length) { const sb = { sellall: true, x: p.x + 20, y: y - 6, w: 120, h: 28 }; ctx.fillStyle = '#d9822b'; rr(ctx, sb.x, sb.y, sb.w, sb.h, 8); ctx.fill(); txt(ctx, '💰 بيع الكل', sb.x + sb.w / 2, sb.y + 15, 14, '#fff'); rt._whBtns.push(sb); }
+  y += 26;
   if (!ks.length) txt(ctx, 'فاضي — احصدي من المزرعة أو اصطادي من البحيرة 🌿🎣', p.x + p.w / 2, y + 30, 14, '#8a7a5a');
   ks.slice(0, 24).forEach((k, i) => { const col = i % 3, row = Math.floor(i / 3), bx = p.x + 20 + col * 188, by = y + row * 56, info = whItemInfo(k);
     ctx.fillStyle = '#f2ecdc'; rr(ctx, bx, by, 180, 50, 8); ctx.fill(); ctx.strokeStyle = '#c9b894'; ctx.lineWidth = 1.5; rr(ctx, bx, by, 180, 50, 8); ctx.stroke();
     txt(ctx, info.icon + ' ' + info.name + ' ×' + an(st.wh.items[k]), bx + 90, by + 17, 13, '#4a3a2a'); txt(ctx, 'بيع ١ بـ ' + money(info.val), bx + 90, by + 38, 12, '#b8860b'); rt._whBtns.push({ sell: k, x: bx, y: by, w: 180, h: 50 }); });
   txt(ctx, 'كل طبخة بتاخد مكونات من المخزن — لما تخلص اشتري أو اجمعي من المزرعة', p.x + p.w / 2, p.y + p.h - 16, 12, '#8a6a4a');
+  if (rt._whConfirm && !ks.length) rt._whConfirm = false;
+  if (rt._whConfirm) {
+    ctx.fillStyle = 'rgba(60,40,20,.45)'; rr(ctx, p.x, p.y, p.w, p.h, 14); ctx.fill();
+    const mw = p.w - 80, mh = 210, mx = p.x + 40, my = p.y + p.h / 2 - mh / 2;
+    ctx.fillStyle = '#fffaf0'; rr(ctx, mx, my, mw, mh, 16); ctx.fill(); ctx.strokeStyle = '#d9822b'; ctx.lineWidth = 3; ctx.stroke();
+    txt(ctx, 'بيع كل اللي في المخزن؟', mx + mw / 2, my + 34, 20, '#5a3a1e');
+    txt(ctx, an(allN) + ' قطعة (محاصيل وسمك) بـ ' + money(allVal), mx + mw / 2, my + 72, 16, '#4a3a2a');
+    txt(ctx, 'المكونات اللي الطبخ بيستهلكها (🥬🐟) مش هتتباع', mx + mw / 2, my + 100, 13, '#8a6a4a');
+    const yes = { cy: true, x: mx + 24, y: my + 135, w: (mw - 64) / 2, h: 52 }, no = { cn: true, x: mx + 40 + (mw - 64) / 2, y: my + 135, w: (mw - 64) / 2, h: 52 };
+    ctx.fillStyle = '#d9822b'; rr(ctx, yes.x, yes.y, yes.w, yes.h, 12); ctx.fill(); txt(ctx, 'أيوه، بيعي الكل', yes.x + yes.w / 2, yes.y + 27, 16, '#fff');
+    ctx.fillStyle = '#9a9a9a'; rr(ctx, no.x, no.y, no.w, no.h, 12); ctx.fill(); txt(ctx, 'لأ، إلغاء', no.x + no.w / 2, no.y + 27, 16, '#fff');
+    rt._whBtns = [yes, no];
+  }
 }
 function drawQuestsPanel(ctx, st, rt, t) {
   const p = panelRect(); rt._qBtns = [];
@@ -2648,10 +2664,14 @@ function onTap(st, rt, x, y) {
   }
   if (rt.panel === 'store') {
     for (const r of (rt._whBtns || [])) if (hit(x, y, r)) {
+      if (r.sellall) { rt._whConfirm = true; return; }
+      if (r.cn) { rt._whConfirm = false; return; }
+      if (r.cy) { let n = 0, v = 0; for (const k of Object.keys(st.wh.items)) { if (k[0] === 'g') continue; const q = st.wh.items[k]; n += q; v += q * whItemInfo(k).val; delete st.wh.items[k]; } st.coins += v; rt._whConfirm = false; pushMsg(rt, 'بعتي ' + an(n) + ' قطعة بـ ' + money(v) + ' 💰', W / 2, 300, '#7ab648'); save(st); return; }
       if (r.buy) { const g = WH_GROUPS[r.buy], cost = g.price * 10; if (whTotal(st) + 10 > st.wh.cap) { pushMsg(rt, 'المخزن مش هيشيل ١٠ زيادة — كبّريه أو بيعي حاجة', W / 2, 300, '#e06060'); return; } if (st.coins < cost) { pushMsg(rt, 'الفلوس مش كفاية', W / 2, 300, '#e06060'); return; } st.coins -= cost; whAdd(st, 'g:' + r.buy, 10); pushMsg(rt, 'اشتريتي ١٠ ' + g.icon + ' ✓', W / 2, 300, '#7ab648'); save(st); return; }
       if (r.sell) { const k = r.sell; if (!st.wh.items[k]) return; const info = whItemInfo(k); st.wh.items[k]--; if (!st.wh.items[k]) delete st.wh.items[k]; st.coins += info.val; pushMsg(rt, 'بعتي ' + info.icon + ' +' + money(info.val), W / 2, 300, '#c9a04a'); save(st); return; }
       if (r.up) { if ((st.wh.lv || 0) >= WH_MAXLV) { pushMsg(rt, 'المخزن وصل أقصى حجم', W / 2, 300, '#e8a040'); return; } const c = whUpCost(st); if (st.coins < c) { pushMsg(rt, 'محتاجة ' + money(c) + ' عشان تكبّري المخزن', W / 2, 300, '#e06060'); return; } st.coins -= c; st.wh.lv = (st.wh.lv || 0) + 1; st.wh.cap += 30; pushMsg(rt, 'المخزن كبر! السعة ' + an(st.wh.cap) + ' 📦', W / 2, 300, '#7ab648'); save(st); return; }
     }
+    if (rt._whConfirm) { rt._whConfirm = false; return; }
     const p = panelRect(); if (!hit(x, y, p)) rt.panel = null; return;
   }
   if (rt.panel === 'quests') {
@@ -2912,7 +2932,8 @@ function mount(canvas, opts) {
   st.dayT = st.dayT || DAY_LEN;
   st.deco = st.deco || { wall: 0, floor: 0, cloth: 0 };
   st.decoOwned = st.decoOwned || { wall: [0], floor: [0], cloth: [0] };
-  st.name = (typeof st.name === 'string' && st.name.trim()) ? st.name : 'مطعم أماني';
+  st.name = (typeof st.name === 'string' && st.name.trim()) ? st.name : 'Moon Moon';
+  if (st.name === 'مطعم أماني' || st.name === 'مطعم اماني') st.name = 'Moon Moon';
   if (!st.garden || !Array.isArray(st.garden.plots) || !st.garden.plots.length) st.garden = { plots: [] };
   while (st.garden.plots.length < 4) st.garden.plots.push({ crop: null, t: 0, done: false });
   st.garden.plots = st.garden.plots.map(pl => ({ crop: pl.crop || null, t: pl.t || 0, done: !!pl.done }));
