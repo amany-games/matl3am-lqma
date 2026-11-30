@@ -134,6 +134,13 @@ const DISHES = [
   { id: 'smoothie', name: 'سموذي فواكه', cu: 'dr', price: 50, cook: 4, hearts: 1, batch: 4, unlock: 800, lvl: 5, art: { k: 'cup', main: '#e86aa0', sub: '#f490bc', top: '#fcd0e0', hot: false } },
   { id: 'chocshake', name: 'ميلك شيك شوكولاتة', cu: 'dr', price: 55, cook: 5, hearts: 1, batch: 4, unlock: 900, lvl: 5, art: { k: 'cup', main: '#6a3a28', sub: '#8a5640', top: '#f4ece0', hot: false } },
   { id: 'vanshake', name: 'ميلك شيك فانيليا', cu: 'dr', price: 55, cook: 5, hearts: 1, batch: 4, unlock: 950, lvl: 6, art: { k: 'cup', main: '#f4e8c8', sub: '#fcf4e0', top: '#e8b0b8', hot: false } },
+  // مأكولات بحرية (من البحيرة)
+  { id: 'samakfry', name: 'سمك مقلي', cu: 'eg', price: 95, cook: 10, hearts: 2, batch: 4, unlock: 900, lvl: 3, art: { k: 'plate', main: '#d8a850', sub: '#e8c878', top: '#f0e2a8' } },
+  { id: 'kalamari', name: 'كاليماري مقلي', cu: 'it', price: 140, cook: 12, hearts: 2, batch: 4, unlock: 1700, lvl: 5, art: { k: 'plate', main: '#e8c070', sub: '#f4dc98', top: '#9ab84a' } },
+  { id: 'sushi', name: 'سوشي سلمون', cu: 'kr', price: 170, cook: 13, hearts: 2, batch: 4, unlock: 2200, lvl: 6, art: { k: 'plate', main: '#f08a6a', sub: '#fdfaf0', top: '#3a5a3a' } },
+  { id: 'crabbutter', name: 'كابوريا بالزبدة', cu: 'eg', price: 190, cook: 14, hearts: 2, batch: 4, unlock: 2600, lvl: 6, art: { k: 'plate', main: '#d9503a', sub: '#f0a070', top: '#f4e098' } },
+  { id: 'seafoodrice', name: 'رز بالجمبري والكالمارى', cu: 'eg', price: 150, cook: 13, hearts: 2, batch: 4, unlock: 2000, lvl: 5, art: { k: 'plate', main: '#e8c870', sub: '#f4e2a8', top: '#e87a50' } },
+  { id: 'lobster', name: 'لوبستر مشوي', cu: 'it', price: 260, cook: 16, hearts: 3, batch: 4, unlock: 4000, lvl: 8, art: { k: 'plate', main: '#d9402a', sub: '#f08a60', top: '#f4e8c8' } },
 ];
 const dishById = id => DISHES.find(d => d.id === id);
 
@@ -156,7 +163,7 @@ const dishPrice = (st, d) => (st.prices && st.prices[d.id]) || d.price;
 const pricePatience = (st, id) => { const d = dishById(id); const r = dishPrice(st, d) / d.price; return clamp(1.3 - (r - 1) * 0.8, 0.65, 1.35); };
 // ---------- المخزن والمكونات ----------
 const WH_GROUPS = { veg: { name: 'خضار وفاكهة', icon: '🥬', price: 15 }, fish: { name: 'سمك ومأكولات بحرية', icon: '🐟', price: 40 }, farm: { name: 'منتجات المزرعة (بيض/لبن/عسل)', icon: '🥚', price: 30 } };
-const FISH_DISHES = ['samak', 'sayadeya', 'gambari'];
+const FISH_DISHES = ['samak', 'sayadeya', 'gambari', 'samakfry', 'kalamari', 'sushi', 'crabbutter', 'seafoodrice', 'lobster'];
 const MEAT_DISHES = ['hamam', 'bulgogi', 'kchicken', 'kungpao', 'kebda', 'sogo', 'koftaeg', 'frakh', 'kawareh', 'shawerma', 'kebbeh', 'shishtawook', 'kabsa', 'mashawi', 'spaghetti', 'lasagna', 'ravioli', 'pizzapep', 'gyoza', 'baozi', 'wonton', 'kimchijjigae', 'macarona', 'shakshuka', 'fatta', 'calzone'];
 const PLAIN_DRINKS = ['water', 'tea', 'turkcoffee', 'karkade', 'licorice', 'cola', 'tamarind'];
 const MILK_DRINKS = ['sahlab', 'latte', 'chocshake', 'vanshake', 'smoothie'];
@@ -235,6 +242,12 @@ const FISH = [
   { id: 'squid', name: 'حبار', icon: '🦑', val: 250, lvl: 6, w: 7 },
   { id: 'octo', name: 'أخطبوط', icon: '🐙', val: 320, lvl: 7, w: 5 },
   { id: 'tuna', name: 'تونة', icon: '🐋', val: 620, lvl: 9, w: 2 },
+  { id: 'makarel', name: 'ماكريل', icon: '🐟', val: 70, lvl: 2, w: 18 },
+  { id: 'moosa', name: 'موسى', icon: '🐠', val: 115, lvl: 3, w: 13 },
+  { id: 'puffer', name: 'بالون', icon: '🐡', val: 145, lvl: 4, w: 10 },
+  { id: 'oyster', name: 'محار', icon: '🦪', val: 190, lvl: 5, w: 8 },
+  { id: 'salmon', name: 'سلمون', icon: '🍣', val: 290, lvl: 6, w: 6 },
+  { id: 'lobster', name: 'لوبستر', icon: '🦞', val: 450, lvl: 8, w: 3 },
 ];
 const RODS = [
   { id: 0, name: 'سنارة بامبو', mul: 1, win: 1.4, wait: 1, price: 0, lvl: 1 },
@@ -1464,24 +1477,35 @@ function spawnCustomer0(st, rt) {
   // عيلة أو زبون لوحده
   const family = Math.random() < 0.55 ? pick(FAMILIES) : null;
   const size = family ? family.length : 1;
-  const freeTb = st.tables.filter(tb => freeSeats(tb) >= size && !(tb.finished > 0) && !(tb.bill && tb.bill.length) && !tb.billing);
-  if (!freeTb.length) return;
+  const roles = family || ['?'];
+  const grp = { roles, looks: roles.map(r => r === '?' ? custLook() : lookFor(r)), fam: !!family };
+  if (!seatGroup(st, rt, grp)) { rt.queue = rt.queue || []; if (rt.queue.length < 6) rt.queue.push(grp); }
+}
+function seatGroup(st, rt, grp) {
+  const size = grp.roles.length;
+  const occ = tb => rt.customers.filter(c => c.tbId === tb.id && c.state !== 'leaving').length;
+  const freeTb = st.tables.filter(tb => 3 - occ(tb) >= size && !(tb.finished > 0) && !(tb.bill && tb.bill.length) && !tb.billing);
+  if (!freeTb.length) return false;
   const tb = pick(freeTb);
   const usedSeats = rt.customers.filter(c => c.tbId === tb.id && c.state !== 'leaving').map(c => c.seat);
   const seats = [0, 1, 2].filter(s2 => !usedSeats.includes(s2)).slice(0, size);
   const gid = 'g' + Math.floor(Math.random() * 1e9);
-  (family || ['?']).forEach((role, mi) => {
+  const before0 = rt.customers.length;
+  grp.roles.forEach((role, mi) => {
     const seat = seats[mi];
     const sp = seatPos(st, rt, tb, seat, 0);
-    const isChild = role === 'C';
-    const dm = want();
+    const dm = wantDish(st);
+    const qs = grp.qpos ? grp.qpos[mi] : null;
     rt.customers.push({
-      x: 46 - mi * 30, y: 330 + (mi % 2) * 18, tx: sp.x, ty: sp.y, floor: 0, onFloor: 0, group: gid,
-      look: role === '?' ? custLook() : lookFor(role), child: isChild,
-      state: 'walkin', dishId: dm, patience: (family ? 1.15 : 1) * pricePatience(st, dm), tbId: tb.id, eatT: 0, tip: 0, seat,
+      x: qs ? qs.x : 46 - mi * 30, y: qs ? qs.y : 330 + (mi % 2) * 18, tx: sp.x, ty: sp.y, floor: 0, onFloor: 0, group: gid,
+      look: grp.looks[mi], child: role === 'C',
+      state: 'walkin', dishId: dm, patience: (grp.fam ? 1.15 : 1) * pricePatience(st, dm), tbId: tb.id, eatT: 0, tip: 0, seat,
     });
   });
+  tagCustomers(st, rt, before0);
+  return true;
 }
+const QPOS = i => ({ x: 48, y: 410 + i * 40 });
 function serveCustomer(st, rt, cu) {
   const d = dishById(cu.dishId);
   if (!d || (st.stock[d.id] || 0) <= 0) { pushMsg(rt, 'مفيش من الطبق ده في البوفيه!', cu.x, cu.y - 60, '#e06060'); return false; }
@@ -1546,10 +1570,12 @@ function updateGame(st, rt, dt) {
       if (startCook(st, rt, si, order.dishId)) pushMsg(rt, 'بدأت تطبخ ' + dishById(order.dishId).name + ' 👩‍🍳', SIDE.x + 190, SIDE.y - 42, '#7ab648');
     }
   }
+  // طابور الانتظار: أول مجموعة تاخد أول ترابيزة فاضية
+  if (rt.queue && rt.queue.length) { const g0 = rt.queue[0]; g0.qpos = g0.roles.map((r, mi) => ({ x: 48 + mi * 22, y: QPOS(0).y })); if (seatGroup(st, rt, g0)) rt.queue.shift(); }
   // زباين جداد
   rt.nextCust -= dt;
   if (rt.nextCust <= 0 && rt.customers.filter(c => c.state !== 'leaving').length >= Math.ceil(allTables(st).length * 1.5) + 1) rt.nextCust = 3;
-  else if (rt.nextCust <= 0) { spawnCustomer(st, rt); rt.nextCust = clamp(15 - shopLv(st) * 0.4 - (st.tables.length - 3) * 0.6, 7, 15) * rnd(0.85, 1.25); }
+  else if (rt.nextCust <= 0) { spawnCustomer(st, rt); rt.nextCust = clamp(12 - shopLv(st) * 0.4 - (st.tables.length - 3) * 0.6, 5, 11) * rnd(0.85, 1.25); }
   // حركة الزباين
   for (let i = rt.customers.length - 1; i >= 0; i--) {
     const cu = rt.customers[i];
@@ -1760,7 +1786,7 @@ function updateGame(st, rt, dt) {
   if (lk && rt.panel === 'garden' && rt.gardenTab === 'lake') {
     lk.t += dt;
     if (lk.s === 'wait' && lk.t >= lk.wait) { lk.s = 'bite'; lk.t = 0; }
-    else if (lk.s === 'bite' && lk.t >= RODS[st.lake.rod || 0].win) { lk.s = 'result'; lk.res = 'السمكة هربت 😅 جرّبي تاني'; }
+    else if (lk.s === 'bite' && lk.t >= RODS[st.lake.rod || 0].win * (st.lake.tool === 'net' ? 1.5 : 1)) { lk.s = 'result'; lk.res = 'السمكة هربت 😅 جرّبي تاني'; }
   } else if (lk && lk.s !== 'idle' && lk.s !== 'result') { lk.s = 'idle'; }
   // الجنينة: الزرع بيكبر مع الوقت
   if (st.started && st.garden) for (const pl of st.garden.plots) { if (pl.crop && !pl.done) { const c = cropById(pl.crop); if (c) { pl.t += dt; if (pl.t >= c.grow) pl.done = true; } } }
@@ -1944,6 +1970,10 @@ function drawCustomers(ctx, st, rt, t) {
       if ((cu.maxRounds || 1) > 1) txt(ctx, an(cu.rounds || 1) + '/' + an(cu.maxRounds), cu.x - 34, bubbleAnchorY(cu) - 96, 11, '#8a6a2a'); drawPatience(ctx, cu.x, cu.y + 10, cu.patience); }
     if (cu.angry) drawBubble(ctx, cu.x, bubbleAnchorY(cu), 'angry', null, t);
   }
+  if (rt.floor === 0 && rt.queue && rt.queue.length) {
+    rt.queue.forEach((g, qi) => { const q = QPOS(qi); g.roles.forEach((r, mi) => { const x = q.x + mi * 22; drawChibi(ctx, x, q.y - Math.sin(t * 2 + qi) * 1.2, r === 'C' ? 44 : 60, { ...g.looks[mi], blink: (t + qi) % 3.8 < 0.12 }); }); });
+    txt(ctx, '⏳ ' + an(rt.queue.length), 30, 386, 12, '#8a5a2a');
+  }
   for (const tb of floorTables(st, rt)) { if (tb.thanks > 0) drawBubble(ctx, tb.x + 60, tbVisY(rt, tb) - 40, 'thanks', null, t); }
   ctx.restore();
   for (const fl of rt.flies) { const e = fl.t * fl.t * (3 - 2 * fl.t); drawDishArt(ctx, fl.art, fl.x + (fl.tx - fl.x) * e, fl.y + (fl.ty - fl.y) * e - Math.sin(e * Math.PI) * 40, 19); }
@@ -2099,7 +2129,7 @@ function drawLakeScene(ctx, st, rt, t, L) {
   const wg = ctx.createLinearGradient(0, wy, 0, L.y + L.h); wg.addColorStop(0, '#5a9ab8'); wg.addColorStop(1, '#2e6a8a');
   ctx.fillStyle = wg; ctx.fillRect(L.x, wy, L.w, L.h - 100);
   ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 2;
-  for (let r = 0; r < 6; r++) { ctx.beginPath(); for (let x = 0; x <= L.w; x += 10) { const yy = wy + 18 + r * 26 + Math.sin(x / 22 + t * 1.6 + r) * 3; if (x) ctx.lineTo(L.x + x, yy); else ctx.moveTo(L.x + x, yy); } ctx.stroke(); }
+  for (let r = 0; r < 8; r++) { ctx.beginPath(); for (let x = 0; x <= L.w; x += 10) { const yy = wy + 18 + r * 26 + Math.sin(x / 22 + t * 1.6 + r) * 3; if (x) ctx.lineTo(L.x + x, yy); else ctx.moveTo(L.x + x, yy); } ctx.stroke(); }
   // رصيف خشب
   ctx.fillStyle = '#8a6a45'; ctx.fillRect(L.x, wy + 40, 150, 16); ctx.fillStyle = '#6a4a2e'; ctx.fillRect(L.x + 16, wy + 56, 10, 50); ctx.fillRect(L.x + 120, wy + 56, 10, 50);
   drawChibi(ctx, L.x + 70, wy + 44, 96, { ...GIRL_LOOK, child: false, blink: t % 4 < 0.12 });
@@ -2201,12 +2231,13 @@ function drawGardenPanel(ctx, st, rt, t) {
   }
   if (tab === 'lake') {
     txt(ctx, 'ارمي السنارة، استني السمكة تعضّ، ودوسي بسرعة تشدّيها! كل سمكة بتتباع بفلوس', p.x + p.w / 2, p.y + 98, 13, '#6a5a4a');
-    const L = { x: p.x + 16, y: p.y + 108, w: p.w - 32, h: 270 };
+    const L = { x: p.x + 16, y: p.y + 108, w: p.w - 32, h: 320 };
     rt.lake = rt.lake || { s: 'idle', t: 0 };
     drawLakeScene(ctx, st, rt, t, L); rt._lakeArea = L;
-    const by = L.y + L.h + 10, lk = rt.lake;
+    const by = L.y + L.h + 56, lk = rt.lake; rt._toolBtns = [];
+    ['rod', 'net'].forEach((tk, ti) => { const on = (st.lake.tool || 'rod') === tk, tb = { tool: tk, x: p.x + 16 + ti * ((p.w - 32) / 2 + 4), y: L.y + L.h + 8, w: (p.w - 32) / 2 - 4, h: 38 }; ctx.fillStyle = on ? '#5f8f3e' : '#e4ddc8'; rr(ctx, tb.x, tb.y, tb.w, tb.h, 10); ctx.fill(); txt(ctx, tk === 'rod' ? '🎣 سنارة (سمكة كبيرة)' : '🕸️ شبكة (٢-٣ سمك أصغر)', tb.x + tb.w / 2, tb.y + 20, 14, on ? '#fff' : '#5a4a3a'); rt._toolBtns.push(tb); });
     ctx.fillStyle = lk.s === 'bite' ? '#e8a030' : lk.s === 'wait' ? '#a9b8c4' : '#3a8ab8'; rr(ctx, p.x + 16, by, p.w - 32, 48, 12); ctx.fill();
-    txt(ctx, lk.s === 'bite' ? '🐟 شدّي دلوقتي!' : lk.s === 'wait' ? '⏳ مستنية السمكة...' : '🎣 ارمي السنارة (' + (st.lake.bait > 0 ? 'معاكي طُعم ' + an(st.lake.bait) : 'طُعم ' + money(BAIT)) + ')', p.x + p.w / 2, by + 25, 18, '#fff');
+    txt(ctx, lk.s === 'bite' ? '🐟 شدّي دلوقتي!' : lk.s === 'wait' ? '⏳ مستنية السمكة...' : (st.lake.tool === 'net' ? '🕸️ ارمي الشبكة (' : '🎣 ارمي السنارة (') + (st.lake.bait > 0 ? 'معاكي طُعم ' + an(st.lake.bait) : 'طُعم ' + money(BAIT)) + ')', p.x + p.w / 2, by + 25, 18, '#fff');
     rt._lakeBtn = { x: p.x + 16, y: by, w: p.w - 32, h: 48 };
     const rod = RODS[st.lake.rod || 0];
     txt(ctx, 'السنارة: ' + rod.name + ' • قيمة الصيد ×' + an(rod.mul), p.x + p.w - 20, by + 74, 13, '#4f6a2a', 'right');
@@ -2735,6 +2766,7 @@ function onTap(st, rt, x, y) {
       else pushMsg(rt, a.name + ' لسه بتنتج... فاضل ' + an(Math.max(0, Math.ceil(a.time - pn.t))) + ' ث', r.x + r.w / 2, r.y + 10, '#8a7a5a');
       return;
     }
+    for (const r of (rt._toolBtns || [])) if (hit(x, y, r)) { const lk0 = rt.lake; if (lk0 && lk0.s === 'wait') { pushMsg(rt, 'استني الرمية دي تخلص الأول ⏳', W / 2, 200, '#8a7a5a'); return; } st.lake.tool = r.tool; pushMsg(rt, r.tool === 'net' ? 'هترمي الشبكة 🕸️' : 'هترمي السنارة 🎣', W / 2, 200, '#5f8f3e'); save(st); return; }
     for (const r of (rt._rodRows || [])) if (hit(x, y, r)) {
       const rd = RODS[r.id], cur = st.lake.rod || 0;
       if (cur >= rd.id) { if (cur === rd.id) pushMsg(rt, 'دي السنارة اللي بتستعمليها ✓', W / 2, 200, '#5f8f3e'); else pushMsg(rt, 'عندك سنارة أحسن منها ✓', W / 2, 200, '#5f8f3e'); return; }
@@ -2747,14 +2779,20 @@ function onTap(st, rt, x, y) {
       const lk = rt.lake = rt.lake || { s: 'idle', t: 0 };
       if (lk.s === 'idle' || lk.s === 'result') {
         if (st.lake.bait > 0) st.lake.bait--; else { if (st.coins < BAIT) { pushMsg(rt, 'محتاجة ' + money(BAIT) + ' طُعم — اشتري من المتجر 🏪', W / 2, 200, '#e06060'); return; } st.coins -= BAIT; }
-        lk.s = 'wait'; lk.t = 0; lk.wait = rnd(1.8, 4.5) * RODS[st.lake.rod || 0].wait; lk.res = '';
+        lk.s = 'wait'; lk.t = 0; lk.wait = rnd(1.8, 4.5) * RODS[st.lake.rod || 0].wait * (st.lake.tool === 'net' ? 1.3 : 1); lk.res = '';
       } else if (lk.s === 'wait') { pushMsg(rt, 'لسه السمكة ما عضّتش — استني ⏳', W / 2, 200, '#8a7a5a'); }
       else if (lk.s === 'bite') {
         const pool = FISH.filter(f => shopLv(st) >= f.lvl), tot = pool.reduce((a, f) => a + f.w, 0);
         let rr0 = Math.random() * tot, f = pool[0]; for (const f2 of pool) { rr0 -= f2.w; if (rr0 <= 0) { f = f2; break; } }
-        const val = Math.round(f.val * RODS[st.lake.rod || 0].mul);
-        const stF = whAdd(st, 'f:' + f.id, 1); if (!stF) st.coins += val; st.xp += 3; st.q.fish++; st.lake.caught[f.id] = (st.lake.caught[f.id] || 0) + 1;
-        lk.s = 'result'; lk.res = 'اصطدتي ' + f.icon + ' ' + f.name + (stF ? ' — اتحطت في المخزن 📦' : ' (المخزن مليان) +' + money(val)); save(st);
+        const net = st.lake.tool === 'net', cnt = net ? 2 + (Math.random() < 0.5 ? 1 : 0) : 1, got = [];
+        let stAll = true, valAll = 0;
+        for (let ci = 0; ci < cnt; ci++) {
+          let r2 = Math.random() * tot, f1 = pool[0]; for (const f2 of pool) { r2 -= f2.w; if (r2 <= 0) { f1 = f2; break; } }
+          const v1 = Math.round(f1.val * RODS[st.lake.rod || 0].mul * (net ? 0.8 : 1));
+          const ok = whAdd(st, 'f:' + f1.id, 1); if (!ok) { st.coins += v1; valAll += v1; stAll = false; }
+          st.xp += 3; st.q.fish++; st.lake.caught[f1.id] = (st.lake.caught[f1.id] || 0) + 1; got.push(f1.icon + ' ' + f1.name);
+        }
+        lk.s = 'result'; lk.res = (net ? 'الشبكة جابت ' : 'اصطدتي ') + got.join(' + ') + (stAll ? ' — اتحطت في المخزن 📦' : ' (المخزن مليان) +' + money(valAll)); save(st);
       }
       return;
     }
@@ -3033,7 +3071,7 @@ function mount(canvas, opts) {
     if (!rt.floor && gy > HALL.y && gy < HALL.y + HALL.h && hallMaxScroll(st) > 0) { e.preventDefault(); rt.hallScroll = clamp(rt.hallScroll + e.deltaY * 0.6, 0, hallMaxScroll(st)); }
   }, { passive: false });
   window.__allCrops = () => CROPS.map(c => c.id);
-  window.__rest = { st, rt, whHave, whAdd, startCook, tap: (x, y) => onTap(st, rt, x, y), tick: s => { updateGame(st, rt, s); }, draw: () => draw(ctx, st, rt, performance.now() / 1000), scroll: v => { rt.hallScroll = v; }, apply: id => applyUpgrade(st, rt, id), mkTable, relayoutFloor, tablePos };
+  window.__rest = { spawn: () => spawnCustomer(st, rt), st, rt, whHave, whAdd, startCook, tap: (x, y) => onTap(st, rt, x, y), tick: s => { updateGame(st, rt, s); }, draw: () => draw(ctx, st, rt, performance.now() / 1000), scroll: v => { rt.hallScroll = v; }, apply: id => applyUpgrade(st, rt, id), mkTable, relayoutFloor, tablePos };
   return () => { cancelAnimationFrame(raf); window.removeEventListener('resize', fit); };
 }
 return { mount, DISHES, W, H };
