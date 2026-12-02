@@ -352,6 +352,37 @@ function missionsFor(stage) {
 }
 function qSnap(st) { st.q.snap = {}; MKINDS.forEach(k => { st.q.snap[MSTAT[k]] = qStat(st, MSTAT[k]); }); }
 function missionProg(st, m) { return clamp(qStat(st, MSTAT[m.kind]) - ((st.q.snap || {})[MSTAT[m.kind]] || 0), 0, m.n); }
+// مهمات يومية بتتجدد مع كل يوم
+function dailyFor(day) {
+  let sd = (day * 2654435761 + 12345) >>> 0;
+  const rng = () => { sd = (sd * 1664525 + 1013904223) >>> 0; return sd / 4294967296; };
+  const pool = ['serve', 'cook', 'fish', 'harvest', 'animal'];
+  const ks = [];
+  while (ks.length < 3) { const k = pool[Math.floor(rng() * pool.length)]; if (!ks.includes(k)) ks.push(k); }
+  return ks.map((kind, i) => {
+    const n = kind === 'serve' ? 6 : kind === 'cook' ? 5 : kind === 'fish' ? 3 : kind === 'harvest' ? 4 : 3;
+    const name = kind === 'serve' ? 'قدّمي ' + an(n) + ' أوردر النهاردة' : kind === 'cook' ? 'اطبخي ' + an(n) + ' دفعة النهاردة' : kind === 'fish' ? 'اصطادي ' + an(n) + ' سمكات النهاردة' : kind === 'harvest' ? 'احصدي ' + an(n) + ' محاصيل النهاردة' : 'لمّي ' + an(n) + ' منتجات النهاردة';
+    return { i, kind, n, name, reward: 120 + 40 * i };
+  });
+}
+function dailyEnsure(st) {
+  if (!st.daily || st.daily.day !== st.day || !Array.isArray(st.daily.ms)) {
+    st.daily = { day: st.day, ms: dailyFor(st.day), snap: {}, claimed: [] };
+    st.daily.ms.forEach(m => { st.daily.snap[MSTAT[m.kind]] = qStat(st, MSTAT[m.kind]); });
+  }
+}
+function dailyProg(st, m) { return clamp(qStat(st, MSTAT[m.kind]) - ((st.daily && st.daily.snap[MSTAT[m.kind]]) || 0), 0, m.n); }
+function claimDaily(st, rt, i) {
+  dailyEnsure(st);
+  const m = st.daily.ms[i]; if (!m || st.daily.claimed.includes(i) || dailyProg(st, m) < m.n) return;
+  st.daily.claimed.push(i); st.coins += m.reward; st.xp += 3; sfx(st, 'buy');
+  pushMsg(rt, 'مهمة يومية خلصت! +' + money(m.reward), W / 2, 300, '#7ab648'); save(st);
+}
+// تقييمات الزباين
+const REVIEW_GOOD = ['الأكل جميل والخدمة أحسن ❤', 'المكان نضيف والطعم يجنن', 'هجيب صحابي المرة الجاية', 'أحسن مطعم في المنطقة', 'الأكل بيتي بجد'];
+const REVIEW_MID = ['الأكل كويس بس الخدمة بطيئة شوية', 'الطعم حلو بس استنيت كتير', 'المكان زحمة بس يستاهل'];
+const REVIEW_BAD = ['استنيت كتير ومحدش رد عليا 😞', 'زهقت من الاستنبال', 'الأكل اتأخر أوي'];
+function pushReview(st, s2, x2) { st.reviews = st.reviews || []; st.reviews.push({ s: s2, x: x2, d: st.day }); while (st.reviews.length > 20) st.reviews.shift(); }
 function qClaimable(st) { if (!st.q) return false; return missionsFor(stageOf(st)).some(m => !st.q.claimed.includes(m.i) && missionProg(st, m) >= m.n); }
 function claimMission(st, rt, i) {
   const m = missionsFor(stageOf(st))[i]; if (!m || st.q.claimed.includes(i)) return;
@@ -797,6 +828,7 @@ function drawHall(ctx, st, rt, t) {
   }
   if (rt.floor === 5) drawRooms(ctx, t, tablesOn(st, 5).length);
   floorTables(st, rt).forEach(tb => drawTable(ctx, tb, clothC, t, st.shape));
+  if (rt.floor === 0 && st.up.pet && rt.pet) drawPet(ctx, rt.pet, t);
   ctx.restore();
   if (rt.floor === 4) drawStage(ctx, st, rt, t);
   if (rt.floor === 7) drawCinema(ctx, st, rt, t);
@@ -807,6 +839,37 @@ function drawHall(ctx, st, rt, t) {
   ctx.strokeStyle = '#4a3018'; ctx.lineWidth = 3; rr(ctx, 14, 226, nameW, 36, 8); ctx.stroke();
   ctx.fillStyle = '#4a3018'; ctx.fillRect(24, 218, 4, 8); ctx.fillRect(14 + nameW - 28, 218, 4, 8);
   txt(ctx, '🍽 ' + st.name, 14 + nameW / 2, 244, 15, '#ffe898');
+  // لوحة التقييمات على حيطة الصالة
+  if (st.up.reviews && rt.floor === 0) {
+    const bx = 590, by = 186;
+    ctx.fillStyle = '#a8763e'; rr(ctx, bx - 36, by - 30, 72, 62, 4); ctx.fill();
+    ctx.fillStyle = '#d9b98a'; rr(ctx, bx - 31, by - 25, 62, 52, 2); ctx.fill();
+    ctx.fillStyle = '#f6f0e0'; rr(ctx, bx - 24, by - 18, 20, 26, 2); ctx.fill();
+    ctx.save(); ctx.translate(bx + 4, by - 14); ctx.rotate(0.12); ctx.fillStyle = '#fdf6e4'; rr(ctx, 0, 0, 20, 26, 2); ctx.fill(); ctx.fillStyle = '#e8a030'; ctx.fillRect(3, 5, 14, 3); ctx.fillRect(3, 11, 10, 2); ctx.fillRect(3, 16, 12, 2); ctx.restore();
+    const avg = st.reviews && st.reviews.length ? st.reviews.reduce((a2, r) => a2 + r.s, 0) / st.reviews.length : 0;
+    txt(ctx, '⭐ ' + (avg ? avg.toFixed(1) : '—'), bx, by + 46, 13, '#ffd24a');
+    rt._revRect = { x: bx - 40, y: by - 34, w: 80, h: 96 };
+  } else rt._revRect = null;
+  // شريط ذكريات الزباين + زرار الكاميرا في كل الأدوار
+  if (st.up.camera && rt.floor !== KF) {
+    const phs = (st.photos || []).filter(ph => ph.f === rt.floor).slice(-7);
+    rt._photoRects = [];
+    txt(ctx, '📸 ذكريات الزباين', 20, 1124, 12, 'rgba(255,240,200,.85)', 'left');
+    phs.forEach((ph, i) => {
+      const fx = 128 + i * 62, fy = 1096;
+      ctx.fillStyle = '#8a5a30'; rr(ctx, fx, fy, 52, 58, 3); ctx.fill();
+      ctx.fillStyle = '#f6ead2'; rr(ctx, fx + 4, fy + 4, 44, 48, 2); ctx.fill();
+      ctx.save(); ctx.beginPath(); ctx.rect(fx + 4, fy + 4, 44, 48); ctx.clip(); drawChibi(ctx, fx + 26, fy + 52, 46, ph.look); ctx.restore();
+      rt._photoRects.push({ x: fx, y: fy, w: 52, h: 58, ph });
+    });
+    const cb = { x: 560, y: 1092, w: 60, h: 60 };
+    ctx.fillStyle = 'rgba(42,32,48,.9)'; ellipse(ctx, cb.x + 30, cb.y + 30, 29, 29); ctx.fill();
+    ctx.fillStyle = '#6a5a78'; rr(ctx, cb.x + 10, cb.y + 18, 40, 26, 6); ctx.fill();
+    ctx.fillStyle = '#8ad8ff'; ellipse(ctx, cb.x + 30, cb.y + 31, 8, 8); ctx.fill();
+    ctx.fillStyle = '#fff'; ellipse(ctx, cb.x + 30, cb.y + 31, 3, 3); ctx.fill();
+    ctx.fillStyle = '#ffd24a'; ellipse(ctx, cb.x + 44, cb.y + 20, 3, 3); ctx.fill();
+    rt._camRect = cb;
+  } else { rt._camRect = null; rt._photoRects = null; }
   // سكرول بار + سهم تحت
   const ms = hallMaxScroll(st);
   if (!vip && ms > 0) {
@@ -1374,6 +1437,50 @@ function drawRadioPanel(ctx, st, rt, t) {
   btns.push(cl);
   rt._radioBtns = btns;
 }
+function drawPet(ctx, p2, t) {
+  const step = p2.moving ? Math.sin(t * 12) * 3 : 0;
+  ctx.save(); ctx.translate(p2.x, p2.y);
+  ctx.fillStyle = 'rgba(60,40,20,.18)'; ellipse(ctx, 0, 4, 20, 6); ctx.fill();
+  ctx.fillStyle = '#e8a86a'; ellipse(ctx, 0, -12, 17, 11); ctx.fill();
+  ellipse(ctx, 14, -20, 9, 8); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(8, -26); ctx.lineTo(10, -33); ctx.lineTo(14, -27); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(17, -27); ctx.lineTo(21, -33); ctx.lineTo(22, -26); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = '#e8a86a'; ctx.lineWidth = 4; ctx.beginPath(); ctx.moveTo(-15, -12); ctx.quadraticCurveTo(-26, -20 + step, -24, -30 + step); ctx.stroke();
+  ctx.fillRect(-10 + step, -6, 4, 8); ctx.fillRect(4 - step, -6, 4, 8);
+  ctx.fillStyle = '#2a1e14'; ellipse(ctx, 17, -21, 1.6, 1.6); ctx.fill();
+  ctx.restore();
+  if (p2.heart > 0) txt(ctx, '❤', p2.x + 16, p2.y - 44 - (1.2 - p2.heart) * 14, 16, '#e85a7a');
+}
+function drawReviewsPanel(ctx, st, rt, t) {
+  const p = { x: W / 2 - 230, y: 260, w: 460, h: 560 };
+  rt._revPanel = p;
+  ctx.fillStyle = 'rgba(20,14,10,.55)'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#f6ead2'; rr(ctx, p.x, p.y, p.w, p.h, 14); ctx.fill();
+  ctx.strokeStyle = '#a8763e'; ctx.lineWidth = 3; rr(ctx, p.x, p.y, p.w, p.h, 14); ctx.stroke();
+  const avg = st.reviews.length ? (st.reviews.reduce((a2, r) => a2 + r.s, 0) / st.reviews.length) : 0;
+  txt(ctx, '⭐ لوحة التقييمات', W / 2, p.y + 30, 20, '#4a3018');
+  txt(ctx, st.reviews.length ? 'المتوسط: ' + avg.toFixed(1) + ' من ٥ (' + an(st.reviews.length) + ' تقييم)' : 'لسه مفيش تقييمات — خلّي الزباين يبسطوا!', W / 2, p.y + 56, 14, '#8a7a5a');
+  const list = st.reviews.slice(-8).reverse();
+  list.forEach((r, i) => {
+    const ry = p.y + 74 + i * 56;
+    ctx.fillStyle = '#fdf6e4'; rr(ctx, p.x + 18, ry, p.w - 36, 48, 8); ctx.fill();
+    txt(ctx, '★'.repeat(r.s) + '☆'.repeat(5 - r.s), p.x + 30, ry + 20, 14, '#e8a030', 'left');
+    txt(ctx, r.x, p.x + p.w - 30, ry + 20, 13, '#4a3a2a', 'right');
+    txt(ctx, 'يوم ' + an(r.d), p.x + 30, ry + 40, 11, '#8a7a5a', 'left');
+  });
+  const cl = { x: p.x + p.w - 42, y: p.y + 10, w: 32, h: 32 };
+  ctx.fillStyle = '#c94f4f'; rr(ctx, cl.x, cl.y, cl.w, cl.h, 10); ctx.fill(); txt(ctx, '✕', cl.x + 16, cl.y + 22, 16, '#fff');
+  rt._revClose = cl;
+}
+function drawPhotoView(ctx, st, rt, t) {
+  const ph = rt.photoView;
+  ctx.fillStyle = 'rgba(20,14,10,.6)'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#8a5a30'; rr(ctx, W / 2 - 150, 380, 300, 360, 8); ctx.fill();
+  ctx.fillStyle = '#f6ead2'; rr(ctx, W / 2 - 132, 398, 264, 264, 4); ctx.fill();
+  ctx.save(); ctx.beginPath(); ctx.rect(W / 2 - 132, 398, 264, 264); ctx.clip(); drawChibi(ctx, W / 2, 648, 240, ph.look); ctx.restore();
+  txt(ctx, 'ذكريات الزباين 💛', W / 2, 700, 18, '#ffe898');
+  txt(ctx, (ph.f === 0 ? 'الدور الأول' : FLOORS[ph.f].name) + ' • يوم ' + an(ph.d) + (ph.dish ? ' • طلب ' + ph.dish : ''), W / 2, 724, 14, '#f0e2c8');
+}
 function drawKitchenFloor(ctx, st, rt, t) {
   const FL = FLOORS[KF];
   ctx.fillStyle = FL.wall; ctx.fillRect(HALL.x, HALL.y, HALL.w, 54);
@@ -1798,7 +1905,7 @@ function updateGame(st, rt, dt) {
   if (rt.paused || !st.started) return;
   // يوم جاي
   st.dayT -= dt;
-  if (st.dayT <= 0) { st.day++; st.dayT = DAY_LEN; st.hearts = Math.min(maxHearts(st), st.hearts + 6); pushMsg(rt, 'يوم جديد! يوم ' + an(st.day), W / 2, 120, '#ffe898'); }
+  if (st.dayT <= 0) { st.day++; st.dayT = DAY_LEN; dailyEnsure(st); st.hearts = Math.min(maxHearts(st), st.hearts + 6); pushMsg(rt, 'يوم جديد! يوم ' + an(st.day), W / 2, 120, '#ffe898'); }
   // قلوب
   if (st.hearts < maxHearts(st)) { st.heartT -= dt; if (st.heartT <= 0) { st.hearts = Math.min(maxHearts(st), st.hearts + 1); st.heartT = 10; } }
   // طبخ
@@ -1888,7 +1995,7 @@ function updateGame(st, rt, dt) {
         const tb = tablesOn(st, cu.floor || 0).find(t2 => t2.id === cu.tbId); if (tb) tb.angry = 1;
         st.lost++; st.xp = Math.max(0, st.xp - 3);
         pushMsg(rt, 'زبون زعل ومشي!', cu.x, cu.y - 60, '#e06060');
-        sendOff(cu); cu.angry = true; sfx(st, 'angry');
+        sendOff(cu); cu.angry = true; sfx(st, 'angry'); if (st.up.reviews) pushReview(st, Math.random() < 0.5 ? 1 : 2, pick(REVIEW_BAD));
       }
       continue;
     }
@@ -2036,10 +2143,20 @@ function updateGame(st, rt, dt) {
       const tip = tb.tip || 0; tb.tip = 0;
       const grand = sub + Math.round(sub * 0.26) + tip;
       st.coins += grand; st.served++; st.xp += 8; sfx(st, 'coin');
+      if (st.up.reviews) { const happy = tip > 0; pushReview(st, happy ? (Math.random() < 0.7 ? 5 : 4) : 3, pick(happy ? REVIEW_GOOD : REVIEW_MID)); }
       pushMsg(rt, '+' + money(grand), tb.x, tbVisY(rt, tb) - 60, '#ffe898');
       if (rt.tutorial === 4) rt.tutorial = 5;
       save(st);
     }
+  }
+  // القطة ميمي
+  if (st.up.pet) {
+    const p2 = rt.pet = rt.pet || { x: 320, y: 520, tx: 320, ty: 520, wait: 1, heart: 0 };
+    if (p2.heart > 0) p2.heart -= dt;
+    p2.wait -= dt;
+    if (p2.wait <= 0) { p2.tx = rnd(90, 540); p2.ty = rnd(390, 1050); p2.wait = rnd(2, 5); }
+    const dx2 = p2.tx - p2.x, dy2 = p2.ty - p2.y, dd2 = Math.hypot(dx2, dy2);
+    if (dd2 > 4) { p2.x += dx2 / dd2 * 60 * dt; p2.y += dy2 / dd2 * 60 * dt; p2.moving = true; } else p2.moving = false;
   }
   // المزرعة والبحيرة
   if (st.started && st.farm) for (const pn of st.farm.pens) { if (!pn.ready) { const a = animalById(pn.type); pn.t += dt; if (pn.t >= a.time) pn.ready = true; } }
@@ -2173,6 +2290,9 @@ const SHOP = [
   { tab: 'hall', id: 'speed', name: 'خدمة أسرع', desc: 'الطبخ أسرع ١٥٪', max: 5, base: 90, mul: 1.7 },
   { tab: 'hall', id: 'hearts', name: 'طاقة أكبر', desc: 'القلوب القصوى +٥', max: 4, base: 100, mul: 1.8 },
   { tab: 'hall', id: 'sweets', name: 'حلويات', desc: '+٦ قطع — اهديها لزبون مستني يستحمل', max: 10, base: 40, mul: 1.2 },
+  { tab: 'hall', id: 'pet', name: 'قطة المطعم 🐱', desc: 'ميمي بتلف بين ترابيزات الصالة — دوسي عليها تبسط الزباين', max: 1, base: 3000, mul: 1 },
+  { tab: 'hall', id: 'reviews', name: 'لوحة التقييمات ⭐', desc: 'الزباين يسيبوا رأيهم — لوحة على حيطة الصالة', max: 1, base: 1500, mul: 1 },
+  { tab: 'hall', id: 'camera', name: 'ركن الصور 📷', desc: 'صوّري الزباين وعلّقي ذكرياتهم في بروايز تحت كل دور', max: 1, base: 2500, mul: 1 },
   { tab: 'staff', id: 'cook', name: 'شيف جديد', desc: 'يطبخ دفعة لوحده', max: 4, base: 220, mul: 2.1 },
   { tab: 'staff', id: 'chefLv', name: 'تدريب الشيفات', desc: 'طبخ أسرع', max: 4, base: 120, mul: 1.8 },
   { tab: 'staff', id: 'waiter', name: 'جرسون', desc: 'يقدّم الأكل للترابيزات ويلمّ الأطباق الوسخة ويودّيها الحوض — لوحده', max: 8, base: 60, mul: 1.7 },
@@ -2627,8 +2747,23 @@ function drawQuestsPanel(ctx, st, rt, t) {
   ctx.fillStyle = '#e0d4b8'; rr(ctx, p.x + 40, p.y + 78, p.w - 80, 14, 7); ctx.fill();
   ctx.fillStyle = '#e8a040'; rr(ctx, p.x + 40, p.y + 78, (p.w - 80) * st.q.claimed.length / 5, 14, 7); ctx.fill();
   txt(ctx, an(st.q.claimed.length) + '/٥ مهمات — كل ٥ مهمات بتنقلك لمرحلة جديدة', p.x + p.w / 2, p.y + 108, 13, '#6a5a4a');
+  // مهمات النهاردة
+  dailyEnsure(st); rt._qDaily = [];
+  txt(ctx, '🌞 مهمات النهاردة (بتتجدد كل يوم)', p.x + p.w / 2, p.y + 128, 14, '#2a6a9a');
+  st.daily.ms.forEach((m, i) => {
+    const dy = p.y + 138 + i * 56, pr = dailyProg(st, m), done = pr >= m.n, cl = st.daily.claimed.includes(i);
+    ctx.fillStyle = cl ? '#e4f0d0' : '#eef4fa'; rr(ctx, p.x + 16, dy, p.w - 32, 48, 10); ctx.fill();
+    ctx.strokeStyle = done && !cl ? '#4a9ad8' : '#c9b894'; ctx.lineWidth = done && !cl ? 3 : 2; rr(ctx, p.x + 16, dy, p.w - 32, 48, 10); ctx.stroke();
+    txt(ctx, m.name, p.x + p.w - 30, dy + 20, 13, '#4a3a2a', 'right');
+    ctx.fillStyle = '#ddd2b6'; rr(ctx, p.x + p.w - 30 - 200, dy + 30, 200, 9, 4); ctx.fill();
+    ctx.fillStyle = cl ? '#7ab648' : '#4a9ad8'; rr(ctx, p.x + p.w - 30 - 200, dy + 30, 200 * pr / m.n, 9, 4); ctx.fill();
+    const bx = p.x + 28;
+    ctx.fillStyle = cl ? '#b8c9a0' : done ? '#7ab648' : '#cfc7b2'; rr(ctx, bx, dy + 6, 110, 36, 10); ctx.fill();
+    txt(ctx, cl ? 'اتسلمت ✓' : money(m.reward), bx + 55, dy + 28, 13, '#fff');
+    rt._qDaily.push({ i, x: bx, y: dy + 6, w: 110, h: 36 });
+  });
   ms.forEach((m, i) => {
-    const by = p.y + 126 + i * 88, pr = missionProg(st, m), done = pr >= m.n, cl = st.q.claimed.includes(m.i);
+    const by = p.y + 340 + i * 88, pr = missionProg(st, m), done = pr >= m.n, cl = st.q.claimed.includes(m.i);
     ctx.fillStyle = cl ? '#e4f0d0' : '#f6f0e0'; rr(ctx, p.x + 16, by, p.w - 32, 78, 10); ctx.fill();
     ctx.strokeStyle = done && !cl ? '#e8a030' : '#c9b894'; ctx.lineWidth = done && !cl ? 3 : 2; rr(ctx, p.x + 16, by, p.w - 32, 78, 10); ctx.stroke();
     txt(ctx, an(i + 1) + '. ' + m.name, p.x + p.w - 30, by + 22, 15, '#4a3a2a', 'right');
@@ -2640,7 +2775,7 @@ function drawQuestsPanel(ctx, st, rt, t) {
     txt(ctx, cl ? 'اتسلمت ✓' : done ? 'استلمي!' : 'جاري...', bx + bw / 2, by + 40, 15, '#fff');
     rt._qBtns.push({ i: m.i, x: bx, y: by + 20, w: bw, h: 38 });
   });
-  const ny = p.y + 126 + 5 * 88 + 6;
+  const ny = p.y + 340 + 5 * 88 + 6;
   if (stg < STAGES.length) {
     const nx = STAGES[stg];
     const ct = CUST_TYPES.find(c => c.st === stg + 1);
@@ -2882,6 +3017,40 @@ function onTap(st, rt, x, y) {
     rt.radioOpen = false; return;
   }
   if (!rt.panel && rt.floor === KF && rt._radioRect && hit(x, y, rt._radioRect)) { rt.radioOpen = true; return; }
+  // صورة مكبرة — أي دوسة تقفلها
+  if (rt.photoView) { rt.photoView = null; return; }
+  // لوحة التقييمات
+  if (rt.revOpen) {
+    if (rt._revClose && hit(x, y, rt._revClose)) rt.revOpen = false;
+    else if (!(rt._revPanel && hit(x, y, rt._revPanel))) rt.revOpen = false;
+    return;
+  }
+  if (!rt.panel && st.up.reviews && rt.floor === 0 && rt._revRect && hit(x, y, rt._revRect)) { rt.revOpen = true; return; }
+  // ركن الصور
+  if (!rt.panel && st.up.camera && rt.floor !== KF) {
+    if (rt._camRect && hit(x, y, rt._camRect)) {
+      const seated = rt.customers.filter(c => (c.onFloor !== undefined ? c.onFloor : (c.floor || 0)) === rt.floor && ['think', 'order', 'eating'].includes(c.state));
+      if (!seated.length) { pushMsg(rt, 'مفيش زبون يتصوّر دلوقتي 📷', W / 2, 300, '#e06060'); return; }
+      const c0 = pick(seated);
+      st.photos = st.photos || [];
+      st.photos.push({ f: rt.floor, look: c0.look, d: st.day, dish: c0.servedDish ? c0.servedDish.name : null });
+      while (st.photos.length > 12) st.photos.shift();
+      pushMsg(rt, 'اتخدت صورة للزبون 📸', W / 2, 300, '#7ab648');
+      sfx(st, 'buy'); save(st); return;
+    }
+    for (const fr of (rt._photoRects || [])) if (hit(x, y, fr)) { rt.photoView = fr.ph; return; }
+  }
+  // القطة ميمي
+  if (!rt.panel && st.up.pet && rt.floor === 0 && rt.pet) {
+    const py2 = rt.pet.y - (rt.hallScroll || 0);
+    if (Math.hypot(x - rt.pet.x, y - py2) < 42) {
+      rt.pet.heart = 1.2;
+      const seated0 = rt.customers.filter(c => !(c.floor || 0) && ['think', 'order', 'eating'].includes(c.state));
+      if (seated0.length) { const c0 = pick(seated0); c0.patience = Math.min(1.25, c0.patience + 0.25); pushMsg(rt, 'ميمي بسّت الزباين 😻', rt.pet.x, py2 - 44, '#e85a7a'); }
+      else pushMsg(rt, 'ميمي مبسوطة 😻', rt.pet.x, py2 - 44, '#e85a7a');
+      sfx(st, 'tap'); return;
+    }
+  }
   // شريط التنقل
   if (y >= NAVY) {
     NAV.forEach((n, i) => { const nw = W / NAV.length, bx = nw / 2 + i * nw; if (x > bx - nw / 2 && x < bx + nw / 2) { rt.panel = rt.panel === n.id ? null : n.id; rt.stovePick = null; } });
@@ -2987,6 +3156,7 @@ function onTap(st, rt, x, y) {
   if (rt.panel === 'quests') {
     if (rt._qAll && hit(x, y, rt._qAll)) { claimAllMissions(st, rt); return; }
     for (const r of (rt._qBtns || [])) if (hit(x, y, r)) { claimMission(st, rt, r.i); return; }
+    for (const r of (rt._qDaily || [])) if (hit(x, y, r)) { claimDaily(st, rt, r.i); return; }
     const p = panelRect(); if (!hit(x, y, p)) rt.panel = null; return;
   }
   if (rt.panel === 'garden') {
@@ -3196,6 +3366,8 @@ function draw(ctx, st, rt, t) {
   else if (rt.panel === 'quests') drawQuestsPanel(ctx, st, rt, t);
   else if (rt.panel === 'store') drawStorePanel(ctx, st, rt);
   if (rt.radioOpen) drawRadioPanel(ctx, st, rt, t);
+  if (rt.revOpen) drawReviewsPanel(ctx, st, rt, t);
+  if (rt.photoView) drawPhotoView(ctx, st, rt, t);
   drawCallView(ctx, st, rt, t);
   drawDelivPrep(ctx, st, rt, t);
   drawBanner(ctx, st, rt);
@@ -3271,6 +3443,7 @@ function mount(canvas, opts) {
   if (st.vipHall && !Array.isArray(st.tables2)) st.tables2 = [0, 1, 2, 3].map(i => mkTable(i, true));
   (st.tables2 || []).forEach(tb => { tb.floor = 1; });
   st.snd = st.snd || { on: false, st: 0, vol: 3 };
+  st.reviews = st.reviews || []; st.photos = st.photos || []; dailyEnsure(st);
   st.fl = st.fl || {}; [2, 3, 4, 5, 7].forEach(f => { if (floorOpen(st, f) && !Array.isArray(st.fl[f])) st.fl[f] = [0, 1, 2, 3].map(i => mkTable(i, true, f)); });
   [1, 2, 3, 4, 7].forEach(f => { if (floorOpen(st, f) && tablesOn(st, f).length) relayoutFloor(st, f); });
   { const rows0 = Math.ceil(slotsCount(st) / 2); (st.tables || []).forEach(tb => { const q0 = tablePos(tb.slot, rows0); tb.x = q0.x; tb.y = q0.y; }); }
