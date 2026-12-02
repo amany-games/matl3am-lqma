@@ -1223,6 +1223,157 @@ function drawWashZone(ctx, st, rt, t) {
     }
   }
 }
+// ---------- الصوت والراديو ----------
+const RADIO = (() => {
+  const mk = (name, song, bpm, len, voices) => ({ name, song, bpm, len, voices });
+  const hij = [146.83, 155.56, 185.0, 196.0, 220.0, 233.08, 261.63, 293.66];
+  const mel0 = [0, -1, 2, -1, 3, -1, 2, 1, 0, -1, 4, 3, 2, -1, 1, 0].map(d => d < 0 ? 0 : hij[d]);
+  const bass0 = [1, 0, 0, 1, 0, 0, 1, 0, 0, 0, 1, 0, 0, 1, 0, 0].map(v => v ? 73.42 : 0);
+  const hat16 = [0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1].map(v => v ? 5200 : 0);
+  const pent = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33, 659.25];
+  const mel1 = [4, -1, 4, 5, 6, -1, 5, 4, 2, -1, 2, 3, 4, 3, 2, -1].map(d => d < 0 ? 0 : pent[d]);
+  const kick1 = [1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1, 0].map(v => v ? 98 : 0);
+  const bass1 = [1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0, 1, 0].map(v => v ? 65.41 : 0);
+  const hat1 = hat16.map(f => f ? 6800 : 0);
+  const padA = [110, 130.81, 164.81, 196.0], padB = [87.31, 110, 130.81, 164.81];
+  const padVoice = i => { const a = new Array(32).fill(0); a[0] = padA[i]; a[16] = padB[i]; return a; };
+  const mel2 = new Array(32).fill(0); [[2, 220], [5, 261.63], [10, 329.63], [12, 293.66], [18, 261.63], [21, 220], [26, 196]].forEach(pp => mel2[pp[0]] = pp[1]);
+  const hat2 = new Array(32).fill(0); for (let i = 2; i < 32; i += 4) hat2[i] = 3800;
+  return [
+    mk('إذاعة بلدي', 'ناي وطبلة', 108, 16, [
+      { notes: mel0, wave: 'triangle', vol: 0.5, dur: 0.22 },
+      { notes: bass0, wave: 'sine', vol: 0.5, dur: 0.16 },
+      { notes: hat16, wave: 'square', vol: 0.05, dur: 0.03 },
+    ]),
+    mk('كيه-بوب مشعل', 'نجوم الرقص', 128, 16, [
+      { notes: mel1, wave: 'square', vol: 0.22, dur: 0.16 },
+      { notes: kick1, wave: 'sine', vol: 0.6, dur: 0.12 },
+      { notes: bass1, wave: 'sawtooth', vol: 0.14, dur: 0.1 },
+      { notes: hat1, wave: 'square', vol: 0.05, dur: 0.03 },
+    ]),
+    mk('لوفاي أجنبي', 'قهوة بالليل', 66, 32, [
+      { notes: padVoice(0), wave: 'sine', vol: 0.16, dur: 3.2 },
+      { notes: padVoice(1), wave: 'sine', vol: 0.14, dur: 3.2 },
+      { notes: padVoice(2), wave: 'sine', vol: 0.14, dur: 3.2 },
+      { notes: padVoice(3), wave: 'sine', vol: 0.12, dur: 3.2 },
+      { notes: mel2, wave: 'triangle', vol: 0.3, dur: 0.5 },
+      { notes: hat2, wave: 'square', vol: 0.03, dur: 0.03 },
+    ]),
+  ];
+})();
+const SND = { ctx: null, mg: null, sg: null, timer: null, nextT: 0, step: 0 };
+function sndInit() {
+  if (SND.ctx) return SND.ctx;
+  const A = window.AudioContext || window.webkitAudioContext; if (!A) return null;
+  try { SND.ctx = new A(); SND.mg = SND.ctx.createGain(); SND.mg.connect(SND.ctx.destination); SND.sg = SND.ctx.createGain(); SND.sg.connect(SND.ctx.destination); } catch (e) { SND.ctx = null; }
+  return SND.ctx;
+}
+function sndVol(st) {
+  if (!SND.ctx) return;
+  const s2 = st.snd || { on: false, vol: 3 };
+  SND.mg.gain.value = s2.on ? 0.10 + 0.16 * ((s2.vol == null ? 3 : s2.vol) / 5) : 0;
+  SND.sg.gain.value = s2.on ? 0.30 : 0;
+}
+function tone(g, f, t0, d, type, vol) {
+  const c = SND.ctx; if (!c || !g) return;
+  const o = c.createOscillator(), e = c.createGain();
+  o.type = type; o.frequency.value = f;
+  e.gain.setValueAtTime(0.0001, t0); e.gain.exponentialRampToValueAtTime(Math.max(0.001, vol), t0 + 0.015); e.gain.exponentialRampToValueAtTime(0.001, t0 + Math.max(0.03, d));
+  o.connect(e); e.connect(g); o.start(t0); o.stop(t0 + Math.max(0.05, d) + 0.05);
+}
+function sfx(st, name) {
+  const c = SND.ctx; if (!c || !(st.snd && st.snd.on)) return;
+  const t0 = c.currentTime + 0.01, g = SND.sg;
+  if (name === 'tap') tone(g, 660, t0, 0.05, 'sine', 0.35);
+  else if (name === 'serve') { tone(g, 523, t0, 0.08, 'triangle', 0.5); tone(g, 784, t0 + 0.07, 0.1, 'triangle', 0.5); }
+  else if (name === 'coin') { tone(g, 988, t0, 0.06, 'square', 0.25); tone(g, 1319, t0 + 0.06, 0.12, 'square', 0.25); }
+  else if (name === 'cook') { tone(g, 392, t0, 0.12, 'triangle', 0.5); tone(g, 523, t0 + 0.1, 0.2, 'triangle', 0.5); }
+  else if (name === 'wash') tone(g, 880, t0, 0.05, 'sine', 0.22);
+  else if (name === 'angry') { tone(g, 220, t0, 0.14, 'sawtooth', 0.3); tone(g, 165, t0 + 0.12, 0.2, 'sawtooth', 0.3); }
+  else if (name === 'buy') [523, 659, 784, 1047].forEach((f, i) => tone(g, f, t0 + i * 0.06, 0.1, 'triangle', 0.4));
+  else if (name === 'ring') { tone(g, 1047, t0, 0.08, 'square', 0.22); tone(g, 1047, t0 + 0.14, 0.08, 'square', 0.22); }
+}
+function musicTick(st) {
+  const want = !!(st.snd && st.snd.on) && !!SND.ctx;
+  if (want && !SND.timer) {
+    SND.nextT = SND.ctx.currentTime + 0.08; SND.step = 0;
+    SND.timer = setInterval(() => musicSchedule(st), 110);
+  } else if (!want && SND.timer) { clearInterval(SND.timer); SND.timer = null; }
+}
+function musicSchedule(st) {
+  const c = SND.ctx; if (!c) return;
+  const sdef = RADIO[(st.snd.st || 0) % RADIO.length];
+  const spb = 60 / sdef.bpm / 2;
+  let guard = 0;
+  while (SND.nextT < c.currentTime + 0.35 && guard++ < 64) {
+    const i = SND.step % sdef.len, t0 = Math.max(SND.nextT, c.currentTime + 0.01);
+    for (const v of sdef.voices) { const f = v.notes[i]; if (f > 0) tone(SND.mg, f, t0, v.dur, v.wave, v.vol); }
+    SND.nextT += spb; SND.step++;
+  }
+}
+function drawRadio(ctx, st, rt, t) {
+  const rx = 52, ry = HALL.y + 27, on = !!(st.snd && st.snd.on);
+  ctx.fillStyle = '#7a5636'; rr(ctx, rx - 34, ry - 20, 68, 40, 6); ctx.fill();
+  ctx.strokeStyle = '#4a3018'; ctx.lineWidth = 2; rr(ctx, rx - 34, ry - 20, 68, 40, 6); ctx.stroke();
+  ctx.fillStyle = '#2a1e14'; rr(ctx, rx - 28, ry - 14, 42, 28, 3); ctx.fill();
+  ctx.save(); ctx.beginPath(); ctx.rect(rx - 28, ry - 14, 42, 28); ctx.clip();
+  if (on) {
+    const hue = [140, 300, 210][(st.snd.st || 0) % 3];
+    const gg = ctx.createLinearGradient(rx - 28, ry - 14, rx - 28, ry + 14); gg.addColorStop(0, 'hsl(' + hue + ',45%,30%)'); gg.addColorStop(1, 'hsl(' + hue + ',55%,16%)');
+    ctx.fillStyle = gg; ctx.fillRect(rx - 28, ry - 14, 42, 28);
+    ctx.fillStyle = 'hsla(' + hue + ',80%,70%,.9)';
+    const vv = (st.snd.vol == null ? 3 : st.snd.vol) / 5;
+    for (let k = 0; k < 5; k++) { const bh = 3 + (Math.sin(t * 6 + k * 1.7) + 1) * 5 * (vv + 0.3); ctx.fillRect(rx - 24 + k * 8, ry + 12 - bh, 5, bh); }
+  } else {
+    ctx.fillStyle = '#1a1410'; ctx.fillRect(rx - 28, ry - 14, 42, 28);
+    ctx.fillStyle = 'rgba(255,255,255,.06)'; ctx.fillRect(rx - 28, ry - 14, 42, 8);
+  }
+  ctx.restore();
+  ctx.fillStyle = '#3a2a1e'; ellipse(ctx, rx + 21, ry - 8, 5, 5); ctx.fill(); ellipse(ctx, rx + 21, ry + 8, 5, 5); ctx.fill();
+  ctx.fillStyle = on ? '#ffd24a' : '#8a7a5a'; ellipse(ctx, rx + 21, ry - 8, 2.5, 2.5); ctx.fill(); ellipse(ctx, rx + 21, ry + 8, 2.5, 2.5); ctx.fill();
+  ctx.strokeStyle = '#4a3018'; ctx.lineWidth = 2; ctx.beginPath(); ctx.moveTo(rx - 24, ry - 20); ctx.lineTo(rx - 36, ry - 34); ctx.stroke();
+  ctx.fillStyle = on ? '#ffd24a' : '#6a5a42'; ellipse(ctx, rx - 37, ry - 35, 3, 3); ctx.fill();
+  if (on) txt(ctx, ['♪', '♫'][Math.floor(t * 2) % 2], rx + 42, ry - 20 - (t * 12 % 10), 13, '#ffe898');
+  rt._radioRect = { x: rx - 40, y: ry - 38, w: 86, h: 60 };
+}
+function drawRadioPanel(ctx, st, rt, t) {
+  const p = { x: W / 2 - 210, y: 400, w: 420, h: 330 };
+  rt._radioPanelRect = p;
+  ctx.fillStyle = 'rgba(20,14,10,.55)'; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = '#f6ead2'; rr(ctx, p.x, p.y, p.w, p.h, 14); ctx.fill();
+  ctx.strokeStyle = '#6a4a2e'; ctx.lineWidth = 3; rr(ctx, p.x, p.y, p.w, p.h, 14); ctx.stroke();
+  txt(ctx, '📻 راديو المطبخ', W / 2, p.y + 32, 20, '#4a3018');
+  const on = st.snd && st.snd.on;
+  const stn = RADIO[(st.snd.st || 0) % RADIO.length];
+  txt(ctx, on ? 'بيلعب دلوقتي: ' + stn.song + ' 🎶' : 'الصوت مقفول 🔇', W / 2, p.y + 62, 15, on ? '#5f8f3e' : '#8a7a5a');
+  const btns = [];
+  const pw = { x: W / 2 - 80, y: p.y + 78, w: 160, h: 40, act: 'power' };
+  ctx.fillStyle = on ? '#c94f4f' : '#7ab648'; rr(ctx, pw.x, pw.y, pw.w, pw.h, 12); ctx.fill();
+  txt(ctx, on ? 'طفي الصوت' : 'شغّلي الصوت', W / 2, pw.y + 25, 16, '#fff');
+  btns.push(pw);
+  txt(ctx, 'المحطات:', W / 2, p.y + 148, 14, '#6a4a2e');
+  RADIO.forEach((s2, i) => {
+    const b = { x: p.x + 24 + i * 126, y: p.y + 160, w: 118, h: 52, act: 'st', i };
+    const sel = (st.snd.st || 0) === i;
+    ctx.fillStyle = sel ? '#e8bc62' : '#e4d4b4'; rr(ctx, b.x, b.y, b.w, b.h, 10); ctx.fill();
+    ctx.strokeStyle = sel ? '#a8763e' : '#b8a684'; ctx.lineWidth = sel ? 3 : 1.5; rr(ctx, b.x, b.y, b.w, b.h, 10); ctx.stroke();
+    txt(ctx, s2.name, b.x + b.w / 2, b.y + 22, 12, '#4a3018');
+    txt(ctx, s2.song, b.x + b.w / 2, b.y + 40, 11, sel ? '#7a4a1a' : '#8a7a5a');
+    if (sel && on) txt(ctx, ['♪', '♫'][Math.floor(t * 3) % 2], b.x + b.w - 14, b.y + 16, 13, '#a8763e');
+    btns.push(b);
+  });
+  txt(ctx, 'درجة الصوت:', W / 2, p.y + 242, 14, '#6a4a2e');
+  const vm = { x: W / 2 - 150, y: p.y + 254, w: 44, h: 36, act: 'vol-' }, vp = { x: W / 2 + 106, y: p.y + 254, w: 44, h: 36, act: 'vol+' };
+  ctx.fillStyle = '#d9c9a8'; rr(ctx, vm.x, vm.y, vm.w, vm.h, 10); ctx.fill(); rr(ctx, vp.x, vp.y, vp.w, vp.h, 10); ctx.fill();
+  txt(ctx, '−', vm.x + 22, vm.y + 24, 20, '#4a3018'); txt(ctx, '+', vp.x + 22, vp.y + 24, 20, '#4a3018');
+  const vol = st.snd.vol == null ? 3 : st.snd.vol;
+  for (let i = 0; i < 5; i++) { ctx.fillStyle = i < vol ? '#7ab648' : '#d4c4a0'; ellipse(ctx, W / 2 - 60 + i * 30, p.y + 272, 9, 9); ctx.fill(); }
+  btns.push(vm, vp);
+  const cl = { x: p.x + p.w - 42, y: p.y + 10, w: 32, h: 32, act: 'close' };
+  ctx.fillStyle = '#c94f4f'; rr(ctx, cl.x, cl.y, cl.w, cl.h, 10); ctx.fill(); txt(ctx, '✕', cl.x + 16, cl.y + 22, 16, '#fff');
+  btns.push(cl);
+  rt._radioBtns = btns;
+}
 function drawKitchenFloor(ctx, st, rt, t) {
   const FL = FLOORS[KF];
   ctx.fillStyle = FL.wall; ctx.fillRect(HALL.x, HALL.y, HALL.w, 54);
@@ -1246,6 +1397,7 @@ function drawKitchenFloor(ctx, st, rt, t) {
   drawSideboard(ctx, st, t);
   drawWashZone(ctx, st, rt, t);
   drawPhone(ctx, st, rt, t);
+  drawRadio(ctx, st, rt, t);
   drawElevator(ctx, rt, t);
 }
 
@@ -1628,7 +1780,7 @@ function finishServe(st, rt, fl) {
   const cu = fl.cust;
   if (!cu || cu.state !== 'order') return;
   cu.servedDish = dishById(cu.dishId);
-  cu.state = 'eating'; cu.eatT = 3.2;
+  cu.state = 'eating'; cu.eatT = 3.2; sfx(st, 'serve');
   cu.tip = cu.patience > 0.6 ? Math.round(dishPrice(st, dishById(cu.dishId)) * 0.2) : 0;
   cu.tip = Math.round((cu.tip + (cu.tipBonus || 0)) * (st.up.silver ? 1.5 : 1));
   const tbB = allTables(st).find(t2 => t2.id === cu.tbId);
@@ -1658,7 +1810,7 @@ function updateGame(st, rt, dt) {
       const d = dishById(c.dishId);
       const add = Math.min(d.batch + (st.dishLv[d.id] || 1) - 1, maxStockPer(st) - (st.stock[d.id] || 0));
       st.stock[d.id] = (st.stock[d.id] || 0) + Math.max(0, add);
-      st.dishProg[d.id] = (st.dishProg[d.id] || 0) + 1; st.q.cooked++;
+      st.dishProg[d.id] = (st.dishProg[d.id] || 0) + 1; st.q.cooked++; sfx(st, 'cook');
       const needLv = 2 + (st.dishLv[d.id] || 1);
       if (st.dishProg[d.id] >= needLv) { st.dishProg[d.id] = 0; st.dishLv[d.id] = (st.dishLv[d.id] || 1) + 1; pushMsg(rt, d.name + ' بقى لفل ' + an(st.dishLv[d.id]) + '!', W / 2, 100, '#7ab648'); }
       pushMsg(rt, d.name + ' جاهز! +' + an(add), SIDE.x + 200, SIDE.y - 8, '#7ab648');
@@ -1736,7 +1888,7 @@ function updateGame(st, rt, dt) {
         const tb = tablesOn(st, cu.floor || 0).find(t2 => t2.id === cu.tbId); if (tb) tb.angry = 1;
         st.lost++; st.xp = Math.max(0, st.xp - 3);
         pushMsg(rt, 'زبون زعل ومشي!', cu.x, cu.y - 60, '#e06060');
-        sendOff(cu); cu.angry = true;
+        sendOff(cu); cu.angry = true; sfx(st, 'angry');
       }
       continue;
     }
@@ -1767,7 +1919,7 @@ function updateGame(st, rt, dt) {
     if (rt.phoneCall && !rt.callView) { rt.phoneCall.t -= dt; if (rt.phoneCall.t <= 0) { pushMsg(rt, 'فاتك مكالمة دليفري! 📞', PHONE.x - 30, PHONE.y - 60, '#e06060'); rt.phoneCall = null; rt.phoneT = 20 + Math.random() * 20; } }
     else { rt.phoneT = (rt.phoneT == null ? 12 : rt.phoneT) - dt; if (rt.phoneT <= 0 && !rt.phoneCall && rt.delivs.filter(d => d.state !== 'done').length < 3) { const u = DISHES.filter(d => st.unlocked[d.id]); const n = 1 + (Math.random() < 0.5 ? 1 : 0) + (Math.random() < 0.2 ? 1 : 0); const its = Array.from({ length: n }, () => pick(u).id); const nm = its.map(id => dishById(id).name).join(' و');
       const LINES = ['السلام عليكم، ممكن ' + nm + ' توصيل؟', 'ألو؟ عايز ' + nm + ' بسرعة لو سمحتي!', 'مساء الخير، عاوز أطلب ' + nm + ' للبيت.', 'يا Moon Moon، ابعتي ' + nm + ' لو سمحتي 🙏', 'ألو، عندكم ' + nm + '؟ عايزهم دليفري.'];
-      rt.phoneCall = { items: its, t: 28, look: custLook(), line: pick(LINES) }; } }
+      rt.phoneCall = { items: its, t: 28, look: custLook(), line: pick(LINES) }; sfx(st, 'ring'); } }
 
   }
   // موصّلين الدليفري: كل أوردر مبعوت لوحده، وكام أوردر ممكن يكونوا في الطريق مع بعض
@@ -1866,7 +2018,8 @@ function updateGame(st, rt, dt) {
     const washers = (st.dishwasher || 0) + (shopLv(st) >= 4 ? rt.waiters.length : 0);
     if (washers > 0 && st.dirty > 0) {
       st.washT = (st.washT || 0) + dt * (st.dishLv2 || 1) * washers;
-      while (st.washT >= WASH_TIME && st.dirty > 0) { st.washT -= WASH_TIME; st.dirty--; st.plates++; }
+      let wn = 0; while (st.washT >= WASH_TIME && st.dirty > 0) { st.washT -= WASH_TIME; st.dirty--; st.plates++; wn++; }
+      if (wn) sfx(st, 'wash');
     } else if (st.dirty <= 0) st.washT = 0;
   }
   // الطيران (أكل/فلوس)
@@ -1882,7 +2035,7 @@ function updateGame(st, rt, dt) {
       const sub = items.reduce((a2, b2) => a2 + b2.price, 0);
       const tip = tb.tip || 0; tb.tip = 0;
       const grand = sub + Math.round(sub * 0.26) + tip;
-      st.coins += grand; st.served++; st.xp += 8;
+      st.coins += grand; st.served++; st.xp += 8; sfx(st, 'coin');
       pushMsg(rt, '+' + money(grand), tb.x, tbVisY(rt, tb) - 60, '#ffe898');
       if (rt.tutorial === 4) rt.tutorial = 5;
       save(st);
@@ -2055,6 +2208,7 @@ function applyUpgrade(st, rt, id) {
   if (id === 'chefLv') st.chefLv = (st.chefLv || 1) + 0.25;
   if (id === 'waiterLv') st.waiterLv = (st.waiterLv || 1) + 0.3;
   if (id === 'dishLv2') st.dishLv2 = (st.dishLv2 || 1) + 0.5;
+  sfx(st, 'buy');
   pushMsg(rt, 'اتشرى: ' + s2.name + ' ✓', W / 2, 300, '#7ab648');
   save(st);
   return true;
@@ -2714,6 +2868,20 @@ function onTap(st, rt, x, y) {
   computeRegions(st, rt);
   // زرار ملء الشاشة (فوق على اليمين)
   if (Math.hypot(x - 618, y - 18) <= 18) { toggleFs(); return; }
+  // الراديو
+  if (rt.radioOpen) {
+    for (const b of (rt._radioBtns || [])) if (hit(x, y, b)) {
+      if (b.act === 'close') rt.radioOpen = false;
+      else if (b.act === 'power') { st.snd.on = !st.snd.on; sndVol(st); musicTick(st); sfx(st, 'tap'); save(st); }
+      else if (b.act === 'st') { st.snd.st = b.i; SND.step = 0; SND.nextT = SND.ctx ? SND.ctx.currentTime + 0.05 : 0; sfx(st, 'tap'); save(st); }
+      else if (b.act === 'vol-') { st.snd.vol = Math.max(0, (st.snd.vol == null ? 3 : st.snd.vol) - 1); sndVol(st); save(st); }
+      else if (b.act === 'vol+') { st.snd.vol = Math.min(5, (st.snd.vol == null ? 3 : st.snd.vol) + 1); sndVol(st); sfx(st, 'tap'); save(st); }
+      return;
+    }
+    if (rt._radioPanelRect && hit(x, y, rt._radioPanelRect)) return;
+    rt.radioOpen = false; return;
+  }
+  if (!rt.panel && rt.floor === KF && rt._radioRect && hit(x, y, rt._radioRect)) { rt.radioOpen = true; return; }
   // شريط التنقل
   if (y >= NAVY) {
     NAV.forEach((n, i) => { const nw = W / NAV.length, bx = nw / 2 + i * nw; if (x > bx - nw / 2 && x < bx + nw / 2) { rt.panel = rt.panel === n.id ? null : n.id; rt.stovePick = null; } });
@@ -3027,6 +3195,7 @@ function draw(ctx, st, rt, t) {
   else if (rt.panel === 'garden') drawGardenPanel(ctx, st, rt, t);
   else if (rt.panel === 'quests') drawQuestsPanel(ctx, st, rt, t);
   else if (rt.panel === 'store') drawStorePanel(ctx, st, rt);
+  if (rt.radioOpen) drawRadioPanel(ctx, st, rt, t);
   drawCallView(ctx, st, rt, t);
   drawDelivPrep(ctx, st, rt, t);
   drawBanner(ctx, st, rt);
@@ -3101,6 +3270,7 @@ function mount(canvas, opts) {
   st.tables = st.tableSlots.map(slot => mkTable(slot, false));
   if (st.vipHall && !Array.isArray(st.tables2)) st.tables2 = [0, 1, 2, 3].map(i => mkTable(i, true));
   (st.tables2 || []).forEach(tb => { tb.floor = 1; });
+  st.snd = st.snd || { on: false, st: 0, vol: 3 };
   st.fl = st.fl || {}; [2, 3, 4, 5, 7].forEach(f => { if (floorOpen(st, f) && !Array.isArray(st.fl[f])) st.fl[f] = [0, 1, 2, 3].map(i => mkTable(i, true, f)); });
   [1, 2, 3, 4, 7].forEach(f => { if (floorOpen(st, f) && tablesOn(st, f).length) relayoutFloor(st, f); });
   { const rows0 = Math.ceil(slotsCount(st) / 2); (st.tables || []).forEach(tb => { const q0 = tablePos(tb.slot, rows0); tb.x = q0.x; tb.y = q0.y; }); }
@@ -3130,6 +3300,7 @@ function mount(canvas, opts) {
   function loop(ts) {
     const dt = Math.min(0.05, (ts - last) / 1000 || 0); last = ts;
     updateGame(st, rt, dt);
+    musicTick(st);
     draw(ctx, st, rt, ts / 1000);
     raf = requestAnimationFrame(loop);
   }
@@ -3139,6 +3310,8 @@ function mount(canvas, opts) {
     const rect = canvas.getBoundingClientRect();
     const cx = (e.clientX !== undefined ? e.clientX : e.changedTouches[0].clientX);
     const cy = (e.clientY !== undefined ? e.clientY : e.changedTouches[0].clientY);
+    if (!SND.ctx) { sndInit(); sndVol(st); }
+    musicTick(st); sfx(st, 'tap');
     onTap(st, rt, (cx - rect.left) / rect.width * W, (cy - rect.top) / rect.height * H);
     if (rt.tutorial >= TUT.length && !st.tutDone) { st.tutDone = true; save(st); }
   };
