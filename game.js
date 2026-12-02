@@ -261,12 +261,13 @@ const FLOORS = {
   3: { name: '👑 الدور الرابع VIP', mult: 3, wall: '#cfe4d4', wall2: '#b6d6bc', floor: '#f4f8ec', floor2: '#e0ead2', cloth: '#e6bd62', up: 'vip3' },
   5: { name: '🚪 دور الغرف الخاصة', mult: 3.5, wall: '#dcc9d4', wall2: '#c8b2bf', floor: '#f4ecdf', floor2: '#e4d8c5', cloth: '#d98a96', up: 'rooms', rooms: true },
   4: { name: '🎭 دور المسرح', mult: 2.5, wall: '#dda6ae', wall2: '#ca8e98', floor: '#f2e4d8', floor2: '#e2cfba', cloth: '#948ab2', up: 'theater', theater: true },
+  7: { name: '🎬 دور السينما', mult: 3, wall: '#4a4460', wall2: '#3a3450', floor: '#585170', floor2: '#484258', cloth: '#c94f5f', up: 'cinema', cinema: true },
   6: { name: '🍳 الدور الأرضي • المطبخ', mult: 1, wall: '#e6d6b8', wall2: '#d4c19e', floor: '#f4ead2', floor2: '#e2d4b4', cloth: '#c98d5a' },
 };
 const floorOpen = (st, f) => f === 0 || (f === 1 ? !!st.vipHall : !!(st.up && st.up[FLOORS[f].up]));
 const tablesOn = (st, f) => f === 0 ? st.tables : f === 1 ? (st.tables2 || []) : ((st.fl && st.fl[f]) || []);
-const allTables = st => [...st.tables, ...(st.tables2 || []), ...[2, 3, 4, 5].flatMap(f => (st.fl && st.fl[f]) || [])];
-const openFloors = st => [KF, 0, 1, 2, 3, 4, 5].filter(f => f === KF || floorOpen(st, f));
+const allTables = st => [...st.tables, ...(st.tables2 || []), ...[2, 3, 4, 5, 7].flatMap(f => (st.fl && st.fl[f]) || [])];
+const openFloors = st => [KF, 0, 1, 2, 3, 4, 5, 7].filter(f => f === KF || floorOpen(st, f));
 const EXTRAS = [
   { id: 'bread', icon: '🥖', name: 'عيش زيادة', price: 8 },
   { id: 'salad', icon: '🥗', name: 'سلطة جنبه', price: 14 },
@@ -754,12 +755,18 @@ function drawHall(ctx, st, rt, t) {
   if (rt.floor === 4) {
     ctx.fillStyle = '#4a1220'; ctx.fillRect(HALL.x, HALL.y, HALL.w, 80);
     ctx.fillStyle = '#7a2a3a'; for (let i = 0; i < 9; i++) { ctx.beginPath(); ctx.moveTo(HALL.x + i * 24, HALL.y); ctx.lineTo(HALL.x + i * 24 + 22, HALL.y); ctx.lineTo(HALL.x + i * 24 + 14, HALL.y + 78); ctx.lineTo(HALL.x + i * 24 + 4, HALL.y + 78); ctx.fill(); ctx.beginPath(); ctx.moveTo(HALL.x + HALL.w - i * 24, HALL.y); ctx.lineTo(HALL.x + HALL.w - i * 24 - 22, HALL.y); ctx.lineTo(HALL.x + HALL.w - i * 24 - 14, HALL.y + 78); ctx.lineTo(HALL.x + HALL.w - i * 24 - 4, HALL.y + 78); ctx.fill(); }
-    ctx.fillStyle = '#2a1018'; ctx.fillRect(HALL.x + 200, HALL.y + 6, 216, 74);
-    const sg = ctx.createRadialGradient(W / 2, HALL.y + 76, 6, W / 2, HALL.y + 76, 120); sg.addColorStop(0, 'rgba(255,230,150,.55)'); sg.addColorStop(1, 'rgba(255,230,150,0)'); ctx.fillStyle = sg; ctx.fillRect(HALL.x + 200, HALL.y + 6, 216, 74);
-    ctx.fillStyle = '#8a5a30'; ctx.fillRect(HALL.x + 190, HALL.y + 74, 236, 8);
-    drawChibi(ctx, W / 2 + Math.sin(t * 2) * 30, HALL.y + 74, 70, { hair: '#3a1e1e', hairStyle: 'long', eye: '#5a3a2a', outfit: '#d94f7a', skin: '#f2cfae', lashes: true, blink: t % 4 < 0.1 });
-    txt(ctx, ['♪', '♫', '♬'][Math.floor(t * 2) % 3], W / 2 + 60 + Math.sin(t * 3) * 10, HALL.y + 30 - (t * 20 % 18), 20, '#ffe898');
-    txt(ctx, '♫', W / 2 - 70 - Math.sin(t * 3) * 10, HALL.y + 40 - (t * 17 % 16), 18, '#ffd0e0');
+    ctx.fillStyle = '#c9a04a'; ctx.fillRect(HALL.x, HALL.y + 76, HALL.w, 4);
+    for (let i = 0; i < 20; i++) { const on = (Math.floor(t * 2) + i) % 3 !== 0; ctx.fillStyle = on ? '#ffd24a' : '#a8782a'; ellipse(ctx, HALL.x + 16 + i * 31, HALL.y + 70, 4, 4); ctx.fill(); }
+  }
+  if (rt.floor === 7) {
+    ctx.fillStyle = '#241f30'; ctx.fillRect(HALL.x, HALL.y, HALL.w, 80);
+    ctx.fillStyle = '#151220'; ctx.fillRect(HALL.x, HALL.y + 16, HALL.w, 48);
+    for (let i = 0; i < 10; i++) {
+      const fx = HALL.x + 8 + i * 62;
+      ctx.fillStyle = 'hsl(' + ((i * 40 + Math.floor(t * 2) * 30) % 360) + ',45%,40%)'; rr(ctx, fx, HALL.y + 24, 50, 32, 3); ctx.fill();
+      ctx.fillStyle = '#e8e2d0';
+      for (let k = 0; k < 3; k++) { ctx.fillRect(fx + 6 + k * 16, HALL.y + 19, 6, 4); ctx.fillRect(fx + 6 + k * 16, HALL.y + 57, 6, 4); }
+    }
   }
   // لافتة الدور
   if (openFloors(st).length > 1) { ctx.fillStyle = vip ? '#c9a04a' : 'rgba(90,58,30,.55)'; rr(ctx, W / 2 - 90, HALL.y + 6, 180, 26, 13); ctx.fill(); txt(ctx, vip ? FL.name : '🍽 الدور الأول • الصالة', W / 2, HALL.y + 20, 14, vip ? '#3a2a1e' : '#f0e2c8'); }
@@ -791,6 +798,8 @@ function drawHall(ctx, st, rt, t) {
   if (rt.floor === 5) drawRooms(ctx, t, tablesOn(st, 5).length);
   floorTables(st, rt).forEach(tb => drawTable(ctx, tb, clothC, t, st.shape));
   ctx.restore();
+  if (rt.floor === 4) drawStage(ctx, st, rt, t);
+  if (rt.floor === 7) drawCinema(ctx, st, rt, t);
   // باب المدخل ثابت + لافتة المطعم المعلقة فوقه (فوق الأرضية عشان متتغطيش)
   ctx.fillStyle = vip ? '#b08a5e' : '#8a5f3a'; rr(ctx, 16, 268, 54, 108, 4); ctx.fill(); ctx.fillStyle = vip ? '#c4a276' : '#a87548'; rr(ctx, 22, 274, 42, 96, 3); ctx.fill(); ctx.fillStyle = '#d8c9a0'; ellipse(ctx, 54, 324, 4, 4); ctx.fill();
   const nameW = Math.min(210, Math.max(140, String(st.name).length * 11 + 30));
@@ -810,7 +819,7 @@ function drawHall(ctx, st, rt, t) {
   // التنقل بين الأدوار بالسحب فوق/تحت — من غير أزرار
   rt._stairsUp = null; rt._stairsDown = null;
   { const fl = openFloors(st), ix = fl.indexOf(rt.floor);
-    const nm2 = f2 => f2 === KF ? 'الأرضي 🍳' : f2 === 0 ? 'الأول' : f2 === 4 ? 'المسرح' : f2 === 5 ? 'الغرف' : 'VIP ' + an(f2);
+    const nm2 = f2 => f2 === KF ? 'الأرضي 🍳' : f2 === 0 ? 'الأول' : f2 === 4 ? 'المسرح' : f2 === 5 ? 'الغرف' : f2 === 7 ? 'السينما' : 'VIP ' + an(f2);
     ctx.fillStyle = 'rgba(28,24,20,.5)'; rr(ctx, W / 2 - 120, HALL.y + 38, 240, 20, 10); ctx.fill();
     txt(ctx, (ix > 0 ? '⇩ ' + nm2(fl[ix - 1]) + '  •  ' : '') + 'اسحبي للتنقل' + (ix < fl.length - 1 ? '  •  ⇧ ' + nm2(fl[ix + 1]) : ''), W / 2, HALL.y + 49, 11, '#f0e2c8'); }
   // بانر وضع الحطّ
@@ -863,6 +872,105 @@ function drawRooms(ctx, t, n) {
       ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.beginPath(); ctx.moveTo(sx, sy); ctx.lineTo(sx + 40, sy); ctx.lineTo(sx + 12, sy + sh); ctx.lineTo(sx, sy + sh); ctx.fill();
       ctx.fillStyle = '#3a3a44'; ctx.fillRect(sx + sw / 2 - 12, sy + sh + 4, 24, 4);
     }
+}
+// فنانين المسرح — شخصيات أصلية بتشتغلها من تاب الطاقم
+const PERFORMER_LOOKS = [
+  { name: 'ليلى', role: 'مطربة', mic: true, hair: '#3a1e1e', hairStyle: 'long', eye: '#5a3a2a', outfit: '#d94f7a', skin: '#f2cfae', lashes: true },
+  { name: 'زين', role: 'ممثل', hat: true, hair: '#1e1e24', hairStyle: 'spiky', eye: '#3a3a3a', outfit: '#2e4a7a', skin: '#c98a5a' },
+  { name: 'نور', role: 'راقصة', hair: '#5e4230', hairStyle: 'twin', eye: '#42556a', outfit: '#e6bd62', skin: '#ecc49c', lashes: true },
+];
+function drawStage(ctx, st, rt, t) {
+  const n = Math.min(3, (st.up && st.up.performer) || 0);
+  const sx = 100, sw = 440, top = 150, deckY = 240;
+  // خلفية مرسومة: سما بليل ونجوم وقمر وعمارات
+  const bg = ctx.createLinearGradient(0, top, 0, deckY); bg.addColorStop(0, '#2c2a4a'); bg.addColorStop(1, '#5a4a72');
+  ctx.fillStyle = bg; rr(ctx, 140, top, 360, deckY - top, 6); ctx.fill();
+  ctx.fillStyle = '#ffe898'; ellipse(ctx, 420, top + 28, 13, 13); ctx.fill();
+  ctx.fillStyle = '#f4e9c0'; ellipse(ctx, 414, top + 24, 10, 10); ctx.fill();
+  for (let i = 0; i < 8; i++) { const tw = 0.5 + 0.5 * Math.sin(t * 3 + i * 1.7); ctx.globalAlpha = 0.35 + tw * 0.6; ctx.fillStyle = '#fff2c8'; ellipse(ctx, 160 + (i * 47) % 300, top + 12 + (i * 23) % 52, 2, 2); ctx.fill(); }
+  ctx.globalAlpha = 1;
+  ctx.fillStyle = '#3a2a44';
+  for (let i = 0; i < 5; i++) { const bx = 150 + i * 72; ctx.fillRect(bx, deckY - 24 - (i % 3) * 9, 42, 24 + (i % 3) * 9); }
+  // سبوت لايت من فوق
+  for (const sp2 of [[176, 1], [464, -1]]) {
+    const lx = sp2[0], dir = sp2[1];
+    ctx.save(); ctx.globalAlpha = 0.15 + 0.04 * Math.sin(t * 5);
+    ctx.fillStyle = '#ffe9a0';
+    ctx.beginPath(); ctx.moveTo(lx, 146); ctx.lineTo(lx + dir * 36 - 58, deckY); ctx.lineTo(lx + dir * 36 + 58, deckY); ctx.closePath(); ctx.fill();
+    ctx.restore();
+    ctx.fillStyle = '#3a3442'; rr(ctx, lx - 10, 138, 20, 14, 3); ctx.fill();
+  }
+  // ستائر جانبية
+  for (const cx of [96, 500]) {
+    ctx.fillStyle = '#7a2a3a'; rr(ctx, cx, 146, 44, 128, 8); ctx.fill();
+    ctx.fillStyle = '#5e1e2c';
+    for (let i = 0; i < 4; i++) ctx.fillRect(cx + 5 + i * 11, 150, 5, 120);
+    ctx.fillStyle = '#c9a04a'; ctx.fillRect(cx, 146, 44, 6);
+    ctx.fillStyle = '#c9a04a'; ellipse(ctx, cx + 22, 268, 12, 6); ctx.fill();
+  }
+  // خشبة المسرح
+  ctx.fillStyle = '#a8763e'; rr(ctx, sx, deckY, sw, 20, 4); ctx.fill();
+  ctx.fillStyle = '#8a5e30'; ctx.fillRect(sx, deckY + 20, sw, 26);
+  ctx.strokeStyle = 'rgba(60,40,20,.4)'; ctx.lineWidth = 1;
+  for (let i = 0; i < 9; i++) { ctx.beginPath(); ctx.moveTo(sx + 14 + i * 46, deckY + 2); ctx.lineTo(sx + 14 + i * 46, deckY + 18); ctx.stroke(); }
+  // نور الخشبة
+  for (let i = 0; i < 8; i++) { ctx.fillStyle = '#3a2a1e'; ellipse(ctx, sx + 36 + i * 52, deckY + 24, 6, 5); ctx.fill(); ctx.fillStyle = 'rgba(255,220,140,.95)'; ellipse(ctx, sx + 36 + i * 52, deckY + 23, 3, 3); ctx.fill(); }
+  // العرض
+  if (n === 0) {
+    drawChibi(ctx, W / 2 + Math.sin(t * 2) * 30, deckY + 2, 74, { hair: '#3a1e1e', hairStyle: 'long', eye: '#5a3a2a', outfit: '#d94f7a', skin: '#f2cfae', lashes: true, blink: t % 4 < 0.1 });
+    txt(ctx, ['♪', '♫', '♬'][Math.floor(t * 2) % 3], W / 2 + 58 + Math.sin(t * 3) * 10, deckY - 56 - (t * 20 % 16), 18, '#ffe898');
+  }
+  const px = n === 1 ? [W / 2] : n === 2 ? [W / 2 - 95, W / 2 + 95] : [W / 2 - 155, W / 2, W / 2 + 155];
+  for (let i = 0; i < n; i++) {
+    const p = PERFORMER_LOOKS[i], bob = Math.sin(t * 3 + i * 2) * 3;
+    drawChibi(ctx, px[i], deckY + 2 + bob * 0.4, 74, { hair: p.hair, hairStyle: p.hairStyle, eye: p.eye, outfit: p.outfit, skin: p.skin, lashes: p.lashes, blink: (t + i) % 4 < 0.1 });
+    if (p.mic) {
+      ctx.strokeStyle = '#2a2a2e'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(px[i] + 16, deckY - 34); ctx.lineTo(px[i] + 24, deckY - 46); ctx.stroke();
+      ctx.fillStyle = '#4a4a52'; ellipse(ctx, px[i] + 26, deckY - 49, 5, 5); ctx.fill();
+      txt(ctx, ['♪', '♫', '♬'][Math.floor(t * 2 + i) % 3], px[i] + 42, deckY - 62 - (t * 16 % 14), 15, '#ffe898');
+    }
+    if (p.hat) { ctx.fillStyle = '#1e1e24'; rr(ctx, px[i] - 13, deckY - 84, 26, 12, 3); ctx.fill(); ctx.fillRect(px[i] - 17, deckY - 74, 34, 4); }
+    ctx.fillStyle = 'rgba(28,24,20,.6)'; rr(ctx, px[i] - 36, deckY + 30, 72, 15, 7); ctx.fill();
+    txt(ctx, p.name + ' • ' + p.role, px[i], deckY + 40, 10, '#ffe898');
+  }
+}
+function drawCinema(ctx, st, rt, t) {
+  // الشاشة الكبيرة
+  const scx = 110, scy = 152, scw = 420, sch = 138;
+  ctx.fillStyle = '#15151c'; rr(ctx, scx - 8, scy - 8, scw + 16, sch + 16, 8); ctx.fill();
+  ctx.save(); ctx.beginPath(); ctx.rect(scx, scy, scw, sch); ctx.clip();
+  const sk = ctx.createLinearGradient(0, scy, 0, scy + sch); sk.addColorStop(0, '#3a3a6e'); sk.addColorStop(0.7, '#8a5a8e'); sk.addColorStop(1, '#e89a6a');
+  ctx.fillStyle = sk; ctx.fillRect(scx, scy, scw, sch);
+  ctx.fillStyle = '#ffe898'; ellipse(ctx, scx + 330, scy + 30, 16, 16); ctx.fill();
+  for (let i = 0; i < 10; i++) { const tw = 0.5 + 0.5 * Math.sin(t * 2.5 + i * 1.3); ctx.globalAlpha = 0.3 + tw * 0.7; ctx.fillStyle = '#fff'; ellipse(ctx, scx + 16 + (i * 41) % 380, scy + 10 + (i * 17) % 44, 1.6, 1.6); ctx.fill(); }
+  ctx.globalAlpha = 1;
+  // سحابة بتعدي
+  const clx = scx + ((t * 18) % (scw + 120)) - 60;
+  ctx.fillStyle = 'rgba(244,238,248,.5)';
+  ellipse(ctx, clx, scy + 34, 26, 10); ctx.fill(); ellipse(ctx, clx + 20, scy + 30, 20, 9); ctx.fill(); ellipse(ctx, clx - 22, scy + 31, 18, 8); ctx.fill();
+  // تلال
+  ctx.fillStyle = '#4a3a5e'; ctx.beginPath(); ctx.moveTo(scx, scy + sch); ctx.quadraticCurveTo(scx + 110, scy + sch - 46, scx + 230, scy + sch); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#3a2e4e'; ctx.beginPath(); ctx.moveTo(scx + 190, scy + sch); ctx.quadraticCurveTo(scx + 310, scy + sch - 56, scx + scw, scy + sch); ctx.closePath(); ctx.fill();
+  // القط ميشو ماشي
+  const cx2 = scx + 40 + ((t * 34) % (scw - 90)), cy2 = scy + sch - 18, step = Math.sin(t * 10) * 2;
+  ctx.fillStyle = '#26203a';
+  ellipse(ctx, cx2, cy2, 16, 10); ctx.fill();
+  ellipse(ctx, cx2 + 14, cy2 - 8, 8, 8); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(cx2 + 9, cy2 - 14); ctx.lineTo(cx2 + 12, cy2 - 21); ctx.lineTo(cx2 + 15, cy2 - 13); ctx.closePath(); ctx.fill();
+  ctx.beginPath(); ctx.moveTo(cx2 + 16, cy2 - 14); ctx.lineTo(cx2 + 19, cy2 - 21); ctx.lineTo(cx2 + 22, cy2 - 13); ctx.closePath(); ctx.fill();
+  ctx.strokeStyle = '#26203a'; ctx.lineWidth = 3; ctx.beginPath(); ctx.moveTo(cx2 - 14, cy2 - 2); ctx.quadraticCurveTo(cx2 - 26, cy2 - 12 + step, cx2 - 22, cy2 - 20 + step); ctx.stroke();
+  ctx.fillRect(cx2 - 8, cy2 + 6, 4, 8 + step); ctx.fillRect(cx2 + 6, cy2 + 6, 4, 8 - step);
+  ctx.fillStyle = '#ffe898'; ellipse(ctx, cx2 + 17, cy2 - 9, 1.6, 1.6); ctx.fill();
+  ctx.restore();
+  txt(ctx, 'كرتون: ميشو تحت القمر', scx + scw / 2, scy + sch + 22, 12, 'rgba(255,240,200,.85)');
+  // بروجيكتور وشعاعه
+  const bx = W / 2, by = 1146;
+  ctx.save(); ctx.globalAlpha = 0.08 + 0.02 * Math.sin(t * 7);
+  ctx.fillStyle = '#fff4c8';
+  ctx.beginPath(); ctx.moveTo(bx, by); ctx.lineTo(scx + 30, scy + sch); ctx.lineTo(scx + scw - 30, scy + sch); ctx.closePath(); ctx.fill();
+  ctx.restore();
+  ctx.fillStyle = '#2a2a32'; rr(ctx, bx - 22, by - 8, 44, 22, 4); ctx.fill();
+  ctx.fillStyle = '#ffe9a0'; ellipse(ctx, bx, by - 10, 5, 4); ctx.fill();
 }
 function drawTable(ctx, tb, clothC, t, shapeIn) {
   const { x, y } = tb;
@@ -1127,7 +1235,7 @@ function drawKitchenFloor(ctx, st, rt, t) {
   ctx.fillStyle = '#c9a04a'; rr(ctx, W / 2 - 100, HALL.y + 6, 200, 28, 14); ctx.fill();
   txt(ctx, FL.name, W / 2, HALL.y + 21, 15, '#3a2a1e');
   { const fl = openFloors(st), ix = fl.indexOf(rt.floor);
-    const nm2 = f2 => f2 === KF ? 'الأرضي 🍳' : f2 === 0 ? 'الأول' : f2 === 4 ? 'المسرح' : f2 === 5 ? 'الغرف' : 'VIP ' + an(f2);
+    const nm2 = f2 => f2 === KF ? 'الأرضي 🍳' : f2 === 0 ? 'الأول' : f2 === 4 ? 'المسرح' : f2 === 5 ? 'الغرف' : f2 === 7 ? 'السينما' : 'VIP ' + an(f2);
     ctx.fillStyle = 'rgba(28,24,20,.35)'; rr(ctx, W / 2 - 120, HALL.y + 38, 240, 20, 10); ctx.fill();
     txt(ctx, (ix > 0 ? '⇩ ' + nm2(fl[ix - 1]) + '  •  ' : '') + 'اسحبي للتنقل' + (ix < fl.length - 1 ? '  •  ⇧ ' + nm2(fl[ix + 1]) : ''), W / 2, HALL.y + 49, 11, '#f0e2c8'); }
   txt(ctx, 'منطقة الطبخ 🍳', KITCHEN.x + KITCHEN.w - 16, KITCHEN.y - 10, 12, 'rgba(60,40,20,.75)', 'right');
@@ -1382,9 +1490,9 @@ function drawStaffDoor(ctx, t, rt) {
   ctx.restore();
 }
 const ROOM_POS = (i, n) => { n = n || 4; const rows = Math.ceil(n / 2), col = i % 2, row = Math.floor(i / 2), rh = rows <= 2 ? 252 : 164, pitch = rows <= 2 ? 272 : 180, rx = 12 + col * 314, ry = (rows <= 2 ? 150 : 142) + row * pitch; return { rx, ry, rw: 302, rh, cx: rx + 151, ty: ry + (rows <= 2 ? 150 : 104) }; };
-const floorPos = (f, slot, n) => { if (f === 5) { const r0 = ROOM_POS(slot, n); return { x: r0.cx, y: r0.ty }; } const rows = Math.ceil(n / 2), row = Math.floor(slot / 2), x = 158 + (slot % 2) * 324; const sp = rows <= 1 ? 0 : Math.min(266, 800 / (rows - 1)); return { x, y: 230 + sp * row }; };
+const floorPos = (f, slot, n) => { if (f === 5) { const r0 = ROOM_POS(slot, n); return { x: r0.cx, y: r0.ty }; } const rows = Math.ceil(n / 2), row = Math.floor(slot / 2), x = 158 + (slot % 2) * 324; if (f === 4 || f === 7) { const sp2 = rows <= 1 ? 0 : Math.min(230, 700 / (rows - 1)); return { x, y: 372 + sp2 * row }; } const sp = rows <= 1 ? 0 : Math.min(266, 800 / (rows - 1)); return { x, y: 230 + sp * row }; };
 function relayoutFloor(st, f) { const L = tablesOn(st, f); L.forEach((tb, i) => { const q = floorPos(f, i, L.length); tb.x = q.x; tb.y = q.y; }); }
-function mkTable(slot, big, floor) { const f = floor || (big ? 1 : 0); const pos = f === 5 ? { x: ROOM_POS(slot).cx, y: ROOM_POS(slot).ty } : big ? tablePos2(slot) : tablePos(slot); return { id: f === 0 ? 'tb' + slot : f === 1 ? 'vb' + slot : 'f' + f + 't' + slot, slot, ...pos, big: !!big, floor: f, square: !big && slot % 2 === 1, coins: 0, tip: 0, thanks: 0, angry: 0, finished: 0 }; }
+function mkTable(slot, big, floor) { const f = floor || (big ? 1 : 0); const pos = f === 5 ? { x: ROOM_POS(slot).cx, y: ROOM_POS(slot).ty } : (f === 4 || f === 7) ? floorPos(f, slot, 4) : big ? tablePos2(slot) : tablePos(slot); return { id: f === 0 ? 'tb' + slot : f === 1 ? 'vb' + slot : 'f' + f + 't' + slot, slot, ...pos, big: !!big, floor: f, square: !big && slot % 2 === 1, coins: 0, tip: 0, thanks: 0, angry: 0, finished: 0 }; }
 function custLook() { return { ...pick(CUSTOMER_LOOKS) }; }
 const WAITER_LOOKS = [
   { name: 'محمود', hair: '#2e2a28', hairStyle: 'short', eye: '#4a3a2e', outfit: '#3a3a42', apron: '#f6f2ea', skin: '#e8bd94' },
@@ -1468,9 +1576,10 @@ function spawnCustomer0(st, rt) {
     const seat = [0, 1, 2].find(s2 => !usedSeats.includes(s2));
     const sp = seatPos(st, rt, tb, seat, f);
     const dv = want();
+    const perf = FLOORS[f].theater ? ((st.up && st.up.performer) || 0) : 0;
     rt.customers.push({
-      x: 46, y: 330, tx: ELEV_PT.x, ty: ELEV_PT.y, floor: f, onFloor: 0, vip: true, fmult: FLOORS[f].mult,
-      look: FLOORS[f].theater ? { ...pick(CUSTOMER_LOOKS) } : vipLook(), state: 'walkin', thinkT: rnd(1.0, 2.0), dishId: dv, patience: pricePatience(st, dv), tbId: tb.id, eatT: 0, tip: 0, seat,
+      x: 46, y: 330, tx: ELEV_PT.x, ty: ELEV_PT.y, floor: f, onFloor: 0, vip: true, fmult: FLOORS[f].mult * (1 + 0.1 * perf),
+      look: (FLOORS[f].theater || FLOORS[f].cinema) ? { ...pick(CUSTOMER_LOOKS) } : vipLook(), state: 'walkin', thinkT: rnd(1.0, 2.0), dishId: dv, patience: pricePatience(st, dv) * (1 + 0.12 * perf), tbId: tb.id, eatT: 0, tip: 0, seat,
     });
     return;
   }
@@ -1907,6 +2016,7 @@ const SHOP = [
   { tab: 'hall', id: 'ftable', name: 'ترابيزة زيادة في الدور اللي واقفة فيه', desc: 'اطلعي الدور الأول (VIP أو المسرح أو الغرف) وبعدين اشتري — لحد ٤ زيادة في كل دور', max: 99, base: 900, mul: 1.45 },
   { tab: 'hall', id: 'rooms', name: 'دور الغرف الخاصة 🚪📺', desc: '٤ غرف مقفولة، كل ترابيزة في أوضة وفيها شاشة — الحساب ×٣٫٥ (محتاج الرابع)', max: 1, base: 15000, mul: 1 },
   { tab: 'hall', id: 'theater', name: 'دور المسرح 🎭', desc: 'مسرح فيه عرض حي و٤ ترابيزات — الحساب ×٢٫٥', max: 1, base: 9000, mul: 1 },
+  { tab: 'hall', id: 'cinema', name: 'دور السينما 🎬', desc: 'شاشة كبيرة بيعرض عليها كرتون ميشو و٤ ترابيزات — الحساب ×٣ (محتاج دور الغرف)', max: 1, base: 22000, mul: 1 },
   { tab: 'hall', id: 'speed', name: 'خدمة أسرع', desc: 'الطبخ أسرع ١٥٪', max: 5, base: 90, mul: 1.7 },
   { tab: 'hall', id: 'hearts', name: 'طاقة أكبر', desc: 'القلوب القصوى +٥', max: 4, base: 100, mul: 1.8 },
   { tab: 'hall', id: 'sweets', name: 'حلويات', desc: '+٦ قطع — اهديها لزبون مستني يستحمل', max: 10, base: 40, mul: 1.2 },
@@ -1916,6 +2026,7 @@ const SHOP = [
   { tab: 'staff', id: 'waiterLv', name: 'تدريب الجرسونات', desc: 'يمشي أسرع', max: 4, base: 100, mul: 1.7 },
   { tab: 'staff', id: 'dishwasher', name: 'غسّال أطباق', desc: 'واحد أو اتنين يقفوا على الحوض ويغسلوا الأطباق الوسخة قدامك', max: 2, base: 260, mul: 2.2 },
   { tab: 'staff', id: 'dishLv2', name: 'غسيل أسرع', desc: 'الغسّال يخلص بسرعة', max: 3, base: 110, mul: 1.7 },
+  { tab: 'staff', id: 'performer', name: 'فنان على المسرح 🎤', desc: 'مطربة أو ممثل أو راقصة يقدّموا عرض في دور المسرح — كل فنان يزود حساب المسرح ١٠٪ والزباين يستحملوا أكتر', max: 3, base: 4000, mul: 1.8 },
 ];
 const shopItem = id => SHOP.find(s2 => s2.id === id);
 const shopCost = (st, id) => { const s2 = shopItem(id); return Math.round(s2.base * Math.pow(s2.mul, st.up[id] || 0)); };
@@ -1924,7 +2035,7 @@ function applyUpgrade(st, rt, id) {
   const s2 = shopItem(id);
   const lv = st.up[id] || 0;
   if (lv >= s2.max) return false;
-  if ((id === 'vip2' && !st.vipHall) || (id === 'rooms' && !st.up.vip3) || (id === 'vip3' && !st.up.vip2) || (id === 'theater' && !st.vipHall)) { pushMsg(rt, 'لازم تفتحي الدور اللي قبله الأول', W / 2, 300, '#e06060'); return false; }
+  if ((id === 'vip2' && !st.vipHall) || (id === 'rooms' && !st.up.vip3) || (id === 'vip3' && !st.up.vip2) || (id === 'theater' && !st.vipHall) || (id === 'cinema' && !(st.up && st.up.rooms)) || (id === 'performer' && !(st.up && st.up.theater))) { pushMsg(rt, 'لازم تفتحي الدور اللي قبله الأول', W / 2, 300, '#e06060'); return false; }
   const cost = shopCost(st, id);
   if (st.coins < cost) { pushMsg(rt, 'الفلوس مش كفاية', W / 2, 300, '#e06060'); return false; }
   st.coins -= cost; st.up[id] = lv + 1;
@@ -1933,7 +2044,7 @@ function applyUpgrade(st, rt, id) {
   if (id === 'oven') st.oven = true;
   if (id === 'sideSlots') st.sideSlots += 4;
   if (id === 'expandHall') st.hallX = (st.hallX || 0) + 1;
-  if (id === 'vip2' || id === 'vip3' || id === 'theater' || id === 'rooms') { const fN = { vip2: 2, vip3: 3, theater: 4, rooms: 5 }[id]; st.fl = st.fl || {}; st.fl[fN] = [0, 1, 2, 3].map(i => mkTable(i, true, fN)); }
+  if (id === 'vip2' || id === 'vip3' || id === 'theater' || id === 'rooms' || id === 'cinema') { const fN = { vip2: 2, vip3: 3, theater: 4, rooms: 5, cinema: 7 }[id]; st.fl = st.fl || {}; st.fl[fN] = [0, 1, 2, 3].map(i => mkTable(i, true, fN)); }
   if (id === 'vipHall') { st.vipHall = true; st.tables2 = [0, 1, 2, 3].map(i => mkTable(i, true)); }
   if (id === 'sweets') st.sweets = (st.sweets || 0) + 6;
   if (id === 'cook') { st.cooksN++; st.cooks.push({ i: st.cooksN - 1 }); }
@@ -2990,8 +3101,8 @@ function mount(canvas, opts) {
   st.tables = st.tableSlots.map(slot => mkTable(slot, false));
   if (st.vipHall && !Array.isArray(st.tables2)) st.tables2 = [0, 1, 2, 3].map(i => mkTable(i, true));
   (st.tables2 || []).forEach(tb => { tb.floor = 1; });
-  st.fl = st.fl || {}; [2, 3, 4, 5].forEach(f => { if (floorOpen(st, f) && !Array.isArray(st.fl[f])) st.fl[f] = [0, 1, 2, 3].map(i => mkTable(i, true, f)); });
-  [1, 2, 3, 4].forEach(f => { if (floorOpen(st, f) && tablesOn(st, f).length) relayoutFloor(st, f); });
+  st.fl = st.fl || {}; [2, 3, 4, 5, 7].forEach(f => { if (floorOpen(st, f) && !Array.isArray(st.fl[f])) st.fl[f] = [0, 1, 2, 3].map(i => mkTable(i, true, f)); });
+  [1, 2, 3, 4, 7].forEach(f => { if (floorOpen(st, f) && tablesOn(st, f).length) relayoutFloor(st, f); });
   { const rows0 = Math.ceil(slotsCount(st) / 2); (st.tables || []).forEach(tb => { const q0 = tablePos(tb.slot, rows0); tb.x = q0.x; tb.y = q0.y; }); }
   if (!st.platesV3) {
     const nT = allTables(st).length;
